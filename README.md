@@ -1,25 +1,50 @@
-<img src=".github/assets/cover.svg" width="100%" alt="Nivora Dock — приложения для umbrelOS">
+<p align="center">
+  <img src=".github/assets/cover.svg" width="100%" alt="Nivora Dock — приложения для umbrelOS">
+</p>
 
-<p align="center">Независимый каталог для домашнего сервера на umbrelOS.</p>
+<p align="center">
+  Ваши приложения на <strong>umbrelOS</strong>.<br>
+  Выберите нужное — установите через App Store.
+</p>
 
-## Подключить магазин
+<p align="center">
+  <a href="docs/installation.md"><strong>Подключить магазин →</strong></a> &nbsp;·&nbsp;
+  <a href="#каталог">Выбрать приложение</a> &nbsp;·&nbsp;
+  <a href="docs/installation.md#если-возникла-ошибка">Помощь</a>
+</p>
 
-В App Store откройте меню **⋯ → Community App Stores**. Вставьте адрес и нажмите **Add**.
+<!-- package-count -->
+<p align="center"><strong>1 приложение</strong> &nbsp;·&nbsp; 1 категория</p>
+
+## Каталог
+
+[AI и разработка](#ai-и-разработка)
+
+Адрес для **Community App Stores**
 
 ```text
 https://github.com/Cheviiot/Nivora-Dock
 ```
 
-Откройте **Nivora Dock**, выберите **OpenCode · Nivora Dock** и нажмите **Install**.
+<!-- catalog:start -->
 
-## [OpenCode · Nivora Dock](.build/opencode/README.md)
+## AI и разработка
 
-**2.5.1** · amd64 и arm64 · тестовая версия
+<table width="100%">
+  <tr>
+    <td width="100%" valign="top">
+      <!-- package-card:nivora-opencode -->
+      <h3><a href="docs/installation.md#установка-opencode"><img src="https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg" width="64" height="64" alt=""><br>OpenCode · Nivora Dock</a></h3>
+      <p>ИИ-агент для разработки в браузере. В сборку входят Rust, Python, Go, Node.js, C++, Chromium и виртуальный экран.</p>
+      <!-- package-meta:nivora-opencode -->
+      <p><sub>Версия <code>2.5.1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <!-- /package-meta:nivora-opencode -->
+      <p><a href="docs/installation.md#установка-opencode"><strong>Установить&nbsp;→</strong></a> · <a href="https://opencode.ai/">Сайт</a></p>
+    </td>
+  </tr>
+</table>
+<!-- catalog:end -->
 
-Веб-интерфейс OpenCode с Rust, Python, Go, Node.js, C++, Chromium и виртуальным экраном. Проекты и настройки сохраняются в домашнем каталоге приложения.
+---
 
-После установки нажмите **Open**. Для входа используйте имя `opencode` и пароль из карточки приложения в Umbrel. Порт приложения — `14096`.
-
-Агент имеет права sudo внутри контейнера. Используйте доверенные проекты и не открывайте порт в интернет.
-
-[Проверки сборки](https://github.com/Cheviiot/Nivora-Dock/actions) · [Сообщить о проблеме](https://github.com/Cheviiot/Nivora-Dock/issues)
+<sub>Nivora Dock — независимый каталог сообщества для umbrelOS. Ссылка «Сайт» ведёт на страницу разработчика. Приложения для ALT Linux p11 собраны в <a href="https://github.com/Cheviiot/Nivora">Nivora</a>.</sub>
