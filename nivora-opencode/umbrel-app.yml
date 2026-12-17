@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-opencode
 name: OpenCode
 icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
-version: "2.5.1"
+version: "2.5.1-1"
 category: developer
 tagline: Разработка и тестирование в OpenCode
 description: >-
@@ -21,8 +21,7 @@ dependencies: []
 gallery:
   - https://getumbrel.github.io/umbrel-apps-gallery/opencode/1.webp
 path: ""
-defaultUsername: opencode
+defaultUsername: ""
 defaultPassword: ""
-deterministicPassword: true
 submitter: Cheviiot
-releaseNotes: Первая тестовая сборка Nivora Dock.
+releaseNotes: Задайте пароль сервера при первом запуске. Для дальнейшего входа используется авторизация Umbrel. Оставьте её включённой.
