@@ -1,5 +1,4 @@
-// The Umbrel gateway authenticates the browser. Only its network peer may
-// reach this listener. OpenCode itself stays on container loopback.
+// The local UI and remote native API use separate authentication paths.
 package main
 
 import (
@@ -132,6 +131,7 @@ func launch(password string) http.Handler {
 					p.Out.URL.Scheme = "http"
 					p.Out.URL.Host = backend
 					p.Out.Host = p.In.Host
+					p.Out.Header.Del("Cookie")
 					p.Out.SetBasicAuth("opencode", password)
 				}}
 			}
@@ -142,7 +142,7 @@ func launch(password string) http.Handler {
 	return nil
 }
 
-func handler(store state, prefs preferences, gateway string, start func(string) http.Handler) http.Handler {
+func handler(store state, prefs preferences, gateway string, start func(string) http.Handler, auth *access) http.Handler {
 	password, err := store.load()
 	if err != nil {
 		log.Fatal("cannot read encrypted server password")
@@ -174,15 +174,34 @@ func handler(store state, prefs preferences, gateway string, start func(string) 
 			return
 		}
 		mu.Lock()
-		active := proxy
+		active, current := proxy, password
 		mu.Unlock()
-		if r.URL.Path != "/_setup" && r.URL.Path != "/_setup/options" && active != nil {
+		path := r.URL.Path
+		signed := auth.valid(r, false)
+		if signed && active != nil && path != "/_settings" && path != "/_access.js" && path != "/_setup" && path != "/_setup/options" {
 			active.ServeHTTP(w, r)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; form-action 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		if current != "" && !signed {
+			if path == "/_login" {
+				auth.login(w, r, current)
+			} else {
+				accessUI(w, r)
+			}
+			return
+		}
+		if active != nil && (path == "/_settings" || path == "/_access.js") {
+			if path == "/_settings" && r.Method == "POST" {
+				auth.settings(w, r, current)
+			} else {
+				accessUI(w, r)
+			}
+			return
+		}
 		if r.URL.Path == "/_setup" {
 			if active != nil {
 				w.WriteHeader(409)
@@ -192,12 +211,16 @@ func handler(store state, prefs preferences, gateway string, start func(string) 
 				w.WriteHeader(403)
 				return
 			}
-			var input struct{ Password, Confirm, Profile, Rules string }
+			var input struct{ Password, Confirm, Profile, Rules, Owner string }
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 160<<10))
-			if err != nil || json.Unmarshal(body, &input) != nil || (password == "" && (input.Password != input.Confirm ||
+			if err != nil || json.Unmarshal(body, &input) != nil || (current == "" && (input.Password != input.Confirm ||
 				utf8.RuneCountInString(input.Password) < 12 || len(input.Password) > 256 ||
 				strings.ContainsAny(input.Password, "\x00\r\n") || strings.TrimSpace(input.Password) == "")) {
 				w.WriteHeader(400)
+				return
+			}
+			if current == "" && !auth.matches(input.Owner, auth.owner) {
+				w.WriteHeader(401)
 				return
 			}
 			mu.Lock()
@@ -229,8 +252,9 @@ func handler(store state, prefs preferences, gateway string, start func(string) 
 					return
 				}
 			}
+			password = secret
 			proxy = start(secret)
-			w.WriteHeader(204)
+			auth.issue(w, r)
 			return
 		}
 		if r.Method != "GET" {
@@ -253,7 +277,7 @@ func handler(store state, prefs preferences, gateway string, start func(string) 
 			}
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]any{
-				"configured": password != "",
+				"configured": current != "",
 				"current":    mode,
 				"basic":      basic,
 				"legacy":     prefs.legacy,
@@ -292,7 +316,14 @@ func main() {
 		legacy: string(legacy),
 		marker: filepath.Join(dir, "rules-v1"),
 	}
-	h := handler(state{filepath.Join(dir, "server.enc"), aead}, prefs, gatewayIP(), launch)
+	auth := newAccess(secret)
+	auth.link.init(dir, secret)
+	start := func(password string) http.Handler {
+		proxy := launch(password)
+		auth.link.resume()
+		return proxy
+	}
+	h := handler(state{filepath.Join(dir, "server.enc"), aead}, prefs, gatewayIP(), start, auth)
 	server := http.Server{Addr: "0.0.0.0:4096", Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 90 * time.Second}
 	fmt.Println("OpenCode gateway ready")
 	log.Fatal(server.ListenAndServe())

@@ -15,6 +15,7 @@ async function init() {
   if (!response.ok) throw new Error()
   const options = await response.json()
   credentials.hidden = options.configured
+  document.querySelector("#owner").disabled = options.configured
   password.disabled = confirmPassword.disabled = options.configured
   if (options.configured) document.querySelector("h1").textContent = "Правила для всех проектов"
   if (options.current === "keep") {
@@ -64,17 +65,20 @@ form.onsubmit = async event => {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
+        owner: document.querySelector("#owner").value.trim(),
         password: password.value, confirm: confirmPassword.value,
         profile: profile.value, rules: custom,
       }),
     })
     if (response.status === 204 || response.status === 409) {
+      const settings = document.querySelector("#remote").checked
       form.reset()
-      location.replace("/")
+      location.replace(settings ? "/_settings" : "/")
       return
     }
     const errors = {
       400: "Пароль должен содержать от 12 символов до 256 байт.",
+      401: "Проверьте код установки. После 10 ошибок подождите минуту.",
       412: "Файл правил изменился. Обновите страницу.",
       422: "Проверьте текст правил. Допустимо до 32 КБ.",
     }

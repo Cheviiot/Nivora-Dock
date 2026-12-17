@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode</title>
+<style>
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1f1f1f;--muted:#646464;--line:#d8d8d8;--field:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#ededed;--muted:#aaa;--line:#404040;--field:#1b1b1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(380px,100% - 44px);padding:36px 0}
+header{font:bold 23px monospace;letter-spacing:-1.6px;margin-bottom:32px}
+header span,p{color:var(--muted)}
+h1{font-size:22px;letter-spacing:-.7px;margin:0 0 16px}
+input,button,a{display:block;width:100%;border-radius:8px;font:inherit;padding:10px 12px;border:1px solid var(--line);background:var(--field);color:inherit;margin:8px 0}
+button,a{text-align:center;text-decoration:none;cursor:pointer;font-weight:600}
+.primary{border:0;background:var(--fg);color:var(--bg);margin-top:16px}
+button:disabled{opacity:.55}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+#message{color:light-dark(#a32c21,#ff9388)}
+#signout{background:none;border:none;color:var(--muted)}
+#qr{display:block;max-width:100%;margin:auto}
+@media(max-width:600px){input{font-size:16px}}
+</style>
+<main>
+<header><span>open</span>code</header>
+<form id="login" method="post" hidden>
+<h1>Вход в OpenCode</h1>
+<input type="hidden" autocomplete="username" value="opencode">
+<label for="password">Пароль сервера</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" id="enter">Войти</button>
+<a href="/_settings" id="preferences">Настройки</a>
+</form>
+<section id="panel" hidden>
+<h1>Удалённый доступ</h1>
+<p id="status" role="status">Проверяем подключение…</p>
+<form id="enable" hidden>
+<label for="node">Имя устройства в Tailscale</label>
+<input id="node" value="opencode" required maxlength="63" pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?">
+<button>Подключить Tailscale</button>
+</form>
+<a id="authorize" target="_blank" rel="noopener noreferrer" hidden>Войти в Tailscale ↗</a>
+<section id="ready" hidden>
+<label for="url">Адрес сервера</label>
+<input id="url" readonly>
+<button id="pair">Подключить клиент OpenCode</button>
+<div id="code" hidden>
+<img id="qr" alt="Одноразовый QR-код OpenCode" width="240">
+<label for="invite">Одноразовая ссылка</label>
+<input id="invite" readonly>
+<button id="copy">Скопировать ссылку</button>
+<p id="expiry"></p>
+</div>
+</section>
+<button id="disable" hidden>Отключить Tailscale</button>
+<a class="primary" href="/">Открыть OpenCode</a>
+<button id="signout">Выйти из OpenCode</button>
+</section>
+<div role="alert" id="message"></div>
+</main>
+<script src="/_access.js"></script>
+</html>

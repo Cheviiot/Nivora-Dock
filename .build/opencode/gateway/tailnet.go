@@ -1,22 +1,15 @@
-// A separate process and filesystem own the node keys. Only the network
-// namespace is shared with OpenCode. No Docker socket, TUN or host ports.
 package main
 
 import (
 	"context"
-	"crypto/sha256"
 	"crypto/tls"
-	"crypto/subtle"
-	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
 	"sync"
 	"time"
 
@@ -32,9 +25,11 @@ type status struct {
 
 type service struct {
 	sync.Mutex
-	file   string
-	cancel context.CancelFunc
-	done   chan struct{}
+	actions sync.Mutex
+	store   *nodeStore
+	file    string
+	cancel  context.CancelFunc
+	done    chan struct{}
 	status
 }
 
@@ -49,7 +44,7 @@ func (s *service) set(st status) {
 func (s *service) run(ctx context.Context, name string) {
 	defer close(s.done)
 	silent := func(string, ...any) {}
-	node := &tsnet.Server{Dir: filepath.Dir(s.file), Hostname: name, Logf: silent, UserLogf: silent}
+	node := &tsnet.Server{Store: s.store, Dir: filepath.Dir(s.file), Hostname: name, Logf: silent, UserLogf: silent}
 	fail := func() { s.set(status{Name: name, State: "error"}) }
 	lc, err := node.LocalClient()
 	if err != nil {
@@ -86,11 +81,11 @@ func (s *service) run(ctx context.Context, name string) {
 				fail()
 				return
 			}
-			target, _ := url.Parse("http://127.0.0.1:4097")
+			target, _ := url.Parse("http://" + backend)
 			// Preserve the client's own credentials, pairing and WebSockets.
 			proxy := httputil.NewSingleHostReverseProxy(target)
 			proxy.Transport = &http.Transport{DisableCompression: true}
-			server = &http.Server{Handler: proxy, ReadHeaderTimeout: 15 * time.Second}
+			server = &http.Server{Handler: proxy, ReadHeaderTimeout: 15 * time.Second, IdleTimeout: 90 * time.Second}
 			defer server.Close()
 			server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: lc.GetCertificate}
 			go func() {
@@ -131,53 +126,20 @@ func (s *service) disable() error {
 	return nil
 }
 
-func (s *service) control(token string) http.Handler {
-	var actions sync.Mutex
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "POST" || r.Header.Get("Origin") != "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte(token)) != 1 {
-			w.WriteHeader(403)
-			return
-		}
-		actions.Lock()
-		defer actions.Unlock()
-		var err error
-		switch r.URL.Path {
-		case "/enable":
-			err = s.enable(r.URL.Query().Get("name"))
-		case "/disable":
-			err = s.disable()
-		case "/status":
-		default:
-			w.WriteHeader(404)
-			return
-		}
-		if err != nil {
-			w.WriteHeader(409)
-			return
-		}
-		s.Lock()
-		defer s.Unlock()
-		json.NewEncoder(w).Encode(s.status)
-	})
-}
-
-func main() {
-	key := os.Getenv("SETUP_KEY")
-	if len(key) < 16 {
-		log.Fatal("missing link key")
+func (s *service) command(action, name string) (status, error) {
+	s.actions.Lock()
+	defer s.actions.Unlock()
+	var err error
+	switch action {
+	case "enable":
+		err = s.enable(name)
+	case "disable":
+		err = s.disable()
+	case "status":
+	default:
+		err = fmt.Errorf("unknown action")
 	}
-	os.Unsetenv("SETUP_KEY")
-	dir := os.Getenv("LINK_DIR")
-	if dir == "" {
-		dir = "/var/lib/opencode-link"
-	}
-	s := &service{file: filepath.Join(dir, "enabled"), status: status{State: "off"}}
-	if data, err := os.ReadFile(s.file); err == nil {
-		if err := s.enable(strings.TrimSpace(string(data))); err != nil {
-			log.Fatal(err)
-		}
-	}
-	token := fmt.Sprintf("Bearer %x", sha256.Sum256([]byte("link-v1:"+key)))
-	srv := &http.Server{Addr: "127.0.0.1:4099", Handler: s.control(token), ReadHeaderTimeout: 5 * time.Second}
-	log.Fatal(srv.ListenAndServe())
+	s.Lock()
+	defer s.Unlock()
+	return s.status, err
 }

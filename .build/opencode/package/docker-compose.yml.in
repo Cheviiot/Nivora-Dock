@@ -3,7 +3,7 @@ services:
     environment:
       APP_HOST: nivora-opencode_app_1
       APP_PORT: 4096
-      PROXY_AUTH_ADD: "true"
+      PROXY_AUTH_ADD: "false"
   app:
     image: ghcr.io/cheviiot/nivora-opencode@sha256:IMAGE_DIGEST
     restart: on-failure

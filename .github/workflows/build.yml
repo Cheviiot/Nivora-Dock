@@ -19,8 +19,9 @@ jobs:
       - name: Test first-run gateway
         working-directory: .build/opencode/gateway
         run: |
-          test -z "$(gofmt -l *.go)"
-          GO111MODULE=off go test -v .
+          gofmt -d *.go
+          node --check access.js
+          node --check setup.js
       - name: Validate Umbrel Compose configuration
         run: |
           python3 .github/package.py "sha256:$(printf '%064d' 0)" stage

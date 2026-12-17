@@ -15,7 +15,7 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 base=http://127.0.0.1:4096
 curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "$base/" | grep -q 'Пароль сервера'
 TEST_PASSWORD="$password" node /opt/nivora/browser.cjs
-curl -fsS "$base/api/info" >/dev/null
+test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/info")" = 401
 curl -fsS "$base/" | grep -qi '<html'
 curl -fsS -u "opencode:$password" http://127.0.0.1:4097/api/info >/dev/null
 grep -Fxq "Use the project conventions." "$HOME/.config/opencode/AGENTS.md"

@@ -23,7 +23,9 @@ func TestSetup(t *testing.T) {
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(202) })
 	}
-	h := handler(s, prefs, "192.0.2.1", start)
+	auth := newAccess("initial-code")
+	h := handler(s, prefs, "192.0.2.1", start, auth)
+	var cookie *http.Cookie
 	check := func(path, origin, data string, want int) {
 		t.Helper()
 		method := "GET"
@@ -34,8 +36,14 @@ func TestSetup(t *testing.T) {
 		req.RemoteAddr = "192.0.2.1:1234"
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Origin", origin)
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
 		res := httptest.NewRecorder()
 		h.ServeHTTP(res, req)
+		if cookies := res.Result().Cookies(); len(cookies) > 0 {
+			cookie = cookies[0]
+		}
 		if res.Code != want {
 			t.Fatalf("%s got %d want %d", path, res.Code, want)
 		}
@@ -48,7 +56,17 @@ func TestSetup(t *testing.T) {
 	check("/_setup", "http://other.local", valid, 403)
 	check("/_setup", origin, `{"password":"test","confirm":"test"}`, 400)
 	check("/_setup", origin, `{"password":"this is a test","confirm":"no"}`, 400)
+	check("/_setup", origin, valid, 401)
+	valid = `{"owner":"initial-code","profile":"none","password":"this is a test","confirm":"this is a test"}`
 	check("/_setup", origin, valid, 204)
+	check("/_settings", origin, `{"action":"status"}`, 200)
+	check("/_settings", origin, `{"action":"logout"}`, 204)
+	check("/api/info", "", "", 401)
+	check("/_settings", origin, `{"action":"enable"}`, 401)
+	check("/_login", origin, `{"password":"wrong"}`, 401)
+	login := `{"password":"this is a test"}`
+	check("/_login", "", login, 401)
+	check("/_login", origin, login, 204)
 	check("/_setup", origin, valid, 409)
 	check("/api/info", "", "", 202)
 	check("/api/info", "https://other.local", "", 403)
@@ -59,7 +77,10 @@ func TestSetup(t *testing.T) {
 	if err = s.save("new"); err == nil {
 		t.Fatal("overwritten")
 	}
-	h = handler(s, prefs, "192.0.2.1", start)
+	auth = newAccess("initial-code")
+	h = handler(s, prefs, "192.0.2.1", start, auth)
+	check("/api/info", "", "", 401)
+	check("/_login", origin, login, 204)
 	check("/", "", "", 202)
 	if err := os.Remove(prefs.marker); err != nil {
 		t.Fatal(err)
@@ -67,11 +88,17 @@ func TestSetup(t *testing.T) {
 	if err := os.WriteFile(prefs.path, []byte(prefs.legacy), 0600); err != nil {
 		t.Fatal(err)
 	}
-	h = handler(s, prefs, "192.0.2.1", start)
+	auth = newAccess("initial-code")
+	h = handler(s, prefs, "192.0.2.1", start, auth)
+	check("/api/info", "", "", 401)
+	check("/_login", origin, login, 204)
 	check("/", "", "", 200)
 	check("/_setup/options", "", "", 200)
 	check("/_setup", origin, `{"profile":"legacy"}`, 204)
-	h = handler(s, prefs, "192.0.2.1", start)
+	auth = newAccess("initial-code")
+	h = handler(s, prefs, "192.0.2.1", start, auth)
+	check("/api/info", "", "", 401)
+	check("/_login", origin, login, 204)
 	check("/", "", "", 202)
 	if launches != 4 {
 		t.Fatal("startup count")
@@ -123,5 +150,37 @@ func TestRuleChoices(t *testing.T) {
 		if p.apply("custom", bad) != invalidRules {
 			t.Fatal("accepted invalid instructions")
 		}
+	}
+}
+
+func TestPrivateNode(t *testing.T) {
+	dir := t.TempDir()
+	a := newAccess("installation")
+	a.link.init(dir, "installation")
+	if _, err := a.link.command("enable", "bad.name"); err == nil {
+		t.Fatal("invalid node name")
+	}
+	if st, err := a.link.command("status", ""); err != nil || st.State != "off" {
+		t.Fatal("network must default off")
+	}
+	store := a.link.store
+	if err := store.WriteState("key", []byte("network-secret")); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(store.path("key"))
+	if err != nil || strings.Contains(string(data), "network-secret") {
+		t.Fatal("node key stored in clear")
+	}
+	b := newAccess("installation")
+	b.link.init(dir, "installation")
+	data, err = b.link.store.ReadState("key")
+	if err != nil || string(data) != "network-secret" {
+		t.Fatal("lost node state")
+	}
+	if err := store.WriteState("key", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.ReadState("key"); err == nil {
+		t.Fatal("node state not deleted")
 	}
 }

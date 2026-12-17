@@ -30,7 +30,9 @@ small{display:block;color:var(--muted);margin:7px 0}
 <h1>Настройка OpenCode</h1>
 <form method="post" action="/_setup">
 <section id="credentials" hidden>
-<p>Придумайте отдельный пароль для OpenCode. При входе через Umbrel повторно вводить его не придётся.</p>
+<p>Введите код из карточки приложения Umbrel. Он нужен только при первой настройке.</p>
+<label for="owner">Код установки</label>
+<input id="owner" type="password" autocomplete="off" required>
 <label for="password">Пароль сервера</label>
 <input id="password" type="password" autocomplete="new-password" placeholder="Не менее 12 символов" required minlength="12" maxlength="256">
 <label for="confirm">Повторите пароль</label>
@@ -49,6 +51,7 @@ small{display:block;color:var(--muted);margin:7px 0}
 <textarea id="rules" rows="7" spellcheck="false" placeholder="Например, отвечай по-русски и запускай тесты перед завершением задачи."></textarea>
 </div>
 <small id="scope">Выбор действует для всех проектов этого сервера. Файлы в репозиториях останутся без изменений.</small>
+<label><input id="remote" style="width:auto" type="checkbox"> Настроить Tailscale после запуска</label>
 <div role="alert" id="message"></div>
 <button disabled>Открыть OpenCode</button>
 </form>
