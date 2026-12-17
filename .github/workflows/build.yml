@@ -19,8 +19,7 @@ jobs:
       - name: Test first-run gateway
         working-directory: .build/opencode/gateway
         run: |
-          gofmt -w *.go
-          for file in *.go; do echo "formatted-$file"; base64 -w 120 "$file"; echo end-format; done
+          test -z "$(gofmt -l *.go)"
           GO111MODULE=off go test -v .
       - name: Validate Umbrel Compose configuration
         run: |
