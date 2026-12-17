@@ -25,8 +25,9 @@ with tempfile.TemporaryDirectory() as work:
     env["SETUP_KEY"] = "test"
     assert run().returncode == 0
     cfg = home / ".config/opencode"
+    assert not (cfg / "AGENTS.md").exists()
+    assert (cfg / "opencode.json").read_bytes() == (src / "opencode.json").read_bytes()
     for name in ("AGENTS.md", "opencode.json"):
-        assert (cfg / name).read_bytes() == (src / name).read_bytes()
         (cfg / name).write_text("custom")
     assert run().returncode == 0
     assert all(p.read_text() == "custom" for p in cfg.iterdir())

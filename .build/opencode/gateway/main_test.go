@@ -14,6 +14,7 @@ func TestSetup(t *testing.T) {
 	block, _ := aes.NewCipher(make([]byte, 32))
 	key, _ := cipher.NewGCM(block)
 	s := state{t.TempDir() + "/server.enc", key}
+	prefs := preferences{s.path + ".md", "old rules", s.path + ".marker"}
 	launches := 0
 	start := func(password string) http.Handler {
 		launches++
@@ -22,7 +23,7 @@ func TestSetup(t *testing.T) {
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(202) })
 	}
-	h := handler(s, "192.0.2.1", start)
+	h := handler(s, prefs, "192.0.2.1", start)
 	check := func(path, origin, data string, want int) {
 		t.Helper()
 		method := "GET"
@@ -40,7 +41,7 @@ func TestSetup(t *testing.T) {
 		}
 	}
 	origin := "http://umbrel.local:14096"
-	valid := `{"password":"this is a test","confirm":"this is a test"}`
+	valid := `{"profile":"none","password":"this is a test","confirm":"this is a test"}`
 	check("/", "", "", 200)
 	check("/api/info", "", "", 404)
 	check("/_setup", "", valid, 403)
@@ -58,9 +59,21 @@ func TestSetup(t *testing.T) {
 	if err = s.save("new"); err == nil {
 		t.Fatal("overwritten")
 	}
-	h = handler(s, "192.0.2.1", start)
+	h = handler(s, prefs, "192.0.2.1", start)
 	check("/", "", "", 202)
-	if launches != 2 {
+	if err := os.Remove(prefs.marker); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(prefs.path, []byte(prefs.legacy), 0600); err != nil {
+		t.Fatal(err)
+	}
+	h = handler(s, prefs, "192.0.2.1", start)
+	check("/", "", "", 200)
+	check("/_setup/options", "", "", 200)
+	check("/_setup", origin, `{"profile":"legacy"}`, 204)
+	h = handler(s, prefs, "192.0.2.1", start)
+	check("/", "", "", 202)
+	if launches != 4 {
 		t.Fatal("startup count")
 	}
 	raw[len(raw)-1] ^= 1
@@ -69,5 +82,46 @@ func TestSetup(t *testing.T) {
 	}
 	if _, err = s.load(); err == nil {
 		t.Fatal("tampered ciphertext accepted")
+	}
+}
+
+func TestRuleChoices(t *testing.T) {
+	dir := t.TempDir()
+	p := preferences{dir + "/AGENTS.md", "legacy", dir + "/marker"}
+	for _, tc := range []struct{ mode, text string }{
+		{"none", ""}, {"legacy", "legacy"}, {"basic", basic}, {"custom", "my instructions"},
+	} {
+		if err := os.WriteFile(p.path, []byte(p.legacy), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if pending, err := p.needsChoice(); !pending || err != nil {
+			t.Fatal("legacy upgrade not detected")
+		}
+		if err := p.apply(tc.mode, "my instructions"); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(p.path)
+		if string(data) != tc.text || (tc.mode == "none" && !os.IsNotExist(err)) {
+			t.Fatal(tc.mode)
+		}
+	}
+	for _, mode := range []string{"none", "legacy", "basic", "custom"} {
+		if p.apply(mode, "replacement") != changedRules {
+			t.Fatal("existing instructions replaced")
+		}
+	}
+	if pending, err := p.needsChoice(); pending || err != nil {
+		t.Fatal("custom rules triggered wizard")
+	}
+	if err := p.apply("keep", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p.path); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{" ", "a\x00b", strings.Repeat("x", 32769)} {
+		if p.apply("custom", bad) != invalidRules {
+			t.Fatal("accepted invalid instructions")
+		}
 	}
 }

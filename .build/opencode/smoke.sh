@@ -18,5 +18,5 @@ TEST_PASSWORD="$password" node /opt/nivora/browser.cjs
 curl -fsS "$base/api/info" >/dev/null
 curl -fsS "$base/" | grep -qi '<html'
 curl -fsS -u "opencode:$password" http://127.0.0.1:4097/api/info >/dev/null
-test -s "$HOME/.config/opencode/AGENTS.md"
+grep -Fxq "Use the project conventions." "$HOME/.config/opencode/AGENTS.md"
 test -s "$HOME/.local/state/opencode-setup/server.enc"

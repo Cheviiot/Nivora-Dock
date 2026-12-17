@@ -14,22 +14,41 @@ header span,p{color:var(--muted)}
 h1{font-size:22px;letter-spacing:-.7px;margin:0}
 p{margin:6px 0 24px}
 label{display:block;margin:16px 0 6px;font-weight:500}
-input,button{width:100%;border-radius:8px;font:inherit;padding:10px 12px}
-input{border:1px solid var(--line);background:var(--field);color:inherit}
+input,button,select,textarea{width:100%;border-radius:8px;font:inherit;padding:10px 12px}
+input,select,textarea{border:1px solid var(--line);background:var(--field);color:inherit}
 :focus-visible{outline:2px solid var(--muted);outline-offset:2px}
 button{border:none;background:var(--fg);color:var(--bg);font-weight:600;cursor:pointer;margin-top:22px}
 button:disabled{opacity:.6;cursor:wait}
 #message{color:light-dark(#a32c21,#ff9388);margin-top:10px}
+textarea{resize:vertical;min-height:145px;font:13px/1.5 monospace}
+small{display:block;color:var(--muted);margin:7px 0}
+#preview{margin-top:10px}
+@media(max-width:600px){input,select,textarea{font-size:16px}}
 </style>
 <main>
 <header><span>open</span>code</header>
-<h1>Пароль сервера</h1>
-<p>Придумайте отдельный пароль для OpenCode. При входе через Umbrel повторно вводить его не придётся.</p>
+<h1>Настройка OpenCode</h1>
 <form method="post" action="/_setup">
-<label for="password">Новый пароль</label>
+<section id="credentials" hidden>
+<p>Придумайте отдельный пароль для OpenCode. При входе через Umbrel повторно вводить его не придётся.</p>
+<label for="password">Пароль сервера</label>
 <input id="password" type="password" autocomplete="new-password" placeholder="Не менее 12 символов" required minlength="12" maxlength="256">
 <label for="confirm">Повторите пароль</label>
 <input id="confirm" type="password" autocomplete="new-password" required>
+</section>
+<label for="profile">Глобальные правила</label>
+<select id="profile" disabled>
+<option value="none">Без глобальных правил</option>
+<option value="basic">Базовые правила</option>
+<option value="legacy">Rust + GPUI · Adwaita</option>
+<option value="custom">Свои правила</option>
+</select>
+<small id="hint">Загружаем настройки…</small>
+<div id="preview" hidden>
+<label for="rules">AGENTS.md</label>
+<textarea id="rules" rows="7" spellcheck="false" placeholder="Например, отвечай по-русски и запускай тесты перед завершением задачи."></textarea>
+</div>
+<small id="scope">Выбор действует для всех проектов этого сервера. Файлы в репозиториях останутся без изменений.</small>
 <div role="alert" id="message"></div>
 <button disabled>Открыть OpenCode</button>
 </form>

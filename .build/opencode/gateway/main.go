@@ -142,13 +142,17 @@ func launch(password string) http.Handler {
 	return nil
 }
 
-func handler(store state, gateway string, start func(string) http.Handler) http.Handler {
+func handler(store state, prefs preferences, gateway string, start func(string) http.Handler) http.Handler {
 	password, err := store.load()
 	if err != nil {
 		log.Fatal("cannot read encrypted server password")
 	}
 	var proxy http.Handler
-	if password != "" {
+	pending, err := prefs.needsChoice()
+	if err != nil {
+		log.Fatal("cannot read global instructions")
+	}
+	if password != "" && !pending {
 		proxy = start(password)
 	}
 	var mu sync.Mutex
@@ -172,7 +176,7 @@ func handler(store state, gateway string, start func(string) http.Handler) http.
 		mu.Lock()
 		active := proxy
 		mu.Unlock()
-		if r.URL.Path != "/_setup" && active != nil {
+		if r.URL.Path != "/_setup" && r.URL.Path != "/_setup/options" && active != nil {
 			active.ServeHTTP(w, r)
 			return
 		}
@@ -188,11 +192,11 @@ func handler(store state, gateway string, start func(string) http.Handler) http.
 				w.WriteHeader(403)
 				return
 			}
-			var input struct{ Password, Confirm string }
-			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
-			if err != nil || json.Unmarshal(body, &input) != nil || input.Password != input.Confirm ||
+			var input struct{ Password, Confirm, Profile, Rules string }
+			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 160<<10))
+			if err != nil || json.Unmarshal(body, &input) != nil || (password == "" && (input.Password != input.Confirm ||
 				utf8.RuneCountInString(input.Password) < 12 || len(input.Password) > 256 ||
-				strings.ContainsAny(input.Password, "\x00\r\n") || strings.TrimSpace(input.Password) == "" {
+				strings.ContainsAny(input.Password, "\x00\r\n") || strings.TrimSpace(input.Password) == "")) {
 				w.WriteHeader(400)
 				return
 			}
@@ -202,11 +206,30 @@ func handler(store state, gateway string, start func(string) http.Handler) http.
 				w.WriteHeader(409)
 				return
 			}
-			if err := store.save(input.Password); err != nil {
+			if err := prefs.apply(input.Profile, input.Rules); err != nil {
+				switch err {
+				case invalidRules:
+					w.WriteHeader(422)
+				case changedRules:
+					w.WriteHeader(412)
+				default:
+					w.WriteHeader(500)
+				}
+				return
+			}
+			if err := os.WriteFile(prefs.marker, []byte("1"), 0600); err != nil {
 				w.WriteHeader(500)
 				return
 			}
-			proxy = start(input.Password)
+			secret := password
+			if secret == "" {
+				secret = input.Password
+				if err := store.save(secret); err != nil {
+					w.WriteHeader(500)
+					return
+				}
+			}
+			proxy = start(secret)
 			w.WriteHeader(204)
 			return
 		}
@@ -218,6 +241,23 @@ func handler(store state, gateway string, start func(string) http.Handler) http.
 		case "/":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Write(page)
+		case "/_setup/options":
+			if active != nil {
+				w.WriteHeader(404)
+				return
+			}
+			mode, err := prefs.status()
+			if err != nil {
+				w.WriteHeader(500)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]any{
+				"configured": password != "",
+				"current":    mode,
+				"basic":      basic,
+				"legacy":     prefs.legacy,
+			})
 		case "/_setup.js":
 			w.Header().Set("Content-Type", "application/javascript")
 			w.Write(script)
@@ -243,7 +283,16 @@ func main() {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		log.Fatal(err)
 	}
-	h := handler(state{filepath.Join(dir, "server.enc"), aead}, gatewayIP(), launch)
+	legacy, err := os.ReadFile("/opt/nivora/AGENTS.md")
+	if err != nil || len(legacy) == 0 {
+		log.Fatal("missing bundled instructions")
+	}
+	prefs := preferences{
+		path:   filepath.Join(os.Getenv("HOME"), ".config", "opencode", "AGENTS.md"),
+		legacy: string(legacy),
+		marker: filepath.Join(dir, "rules-v1"),
+	}
+	h := handler(state{filepath.Join(dir, "server.enc"), aead}, prefs, gatewayIP(), launch)
 	server := http.Server{Addr: "0.0.0.0:4096", Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 90 * time.Second}
 	fmt.Println("OpenCode gateway ready")
 	log.Fatal(server.ListenAndServe())
