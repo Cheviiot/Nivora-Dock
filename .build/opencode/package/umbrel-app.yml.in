@@ -1,6 +1,6 @@
 manifestVersion: 1
 id: nivora-opencode
-name: OpenCode · Nivora Dock
+name: OpenCode
 icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
 version: "2.5.1"
 category: developer

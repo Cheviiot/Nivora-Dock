@@ -34,7 +34,7 @@ https://github.com/Cheviiot/Nivora-Dock
   <tr>
     <td width="100%" valign="top">
       <!-- package-card:nivora-opencode -->
-      <h3><a href="docs/installation.md#установка-opencode"><img src="https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg" width="64" height="64" alt=""><br>OpenCode · Nivora Dock</a></h3>
+      <h3><a href="docs/installation.md#установка-opencode"><img src="https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg" width="64" height="64" alt=""><br>OpenCode</a></h3>
       <p>ИИ-агент для разработки в браузере. В сборку входят Rust, Python, Go, Node.js, C++, Chromium и виртуальный экран.</p>
       <!-- package-meta:nivora-opencode -->
       <p><sub>Версия <code>2.5.1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
