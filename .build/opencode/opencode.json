@@ -1,0 +1,16 @@
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "mcp-server-playwright",
+          "--headless",
+          "--isolated",
+          "--executable-path",
+          "/usr/bin/chromium"
+        ]
+      }
+    }
+  }
+}

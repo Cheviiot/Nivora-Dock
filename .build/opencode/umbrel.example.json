@@ -1,0 +1,1 @@
+{"umbrel":{"type":"remote","url":"{env:UMBREL_MCP_URL}","oauth":false,"headers":{"Authorization":"Bearer {env:UMBREL_MCP_TOKEN}"}}}

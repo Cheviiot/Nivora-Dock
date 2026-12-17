@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+export XDG_RUNTIME_DIR="$(mktemp -d)"
+trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
+unset WAYLAND_DISPLAY
+export XDG_SESSION_TYPE=x11
+xvfb-run -a -s "-screen 0 ${SCREEN:-1920x1080x24} -nolisten tcp" dbus-run-session -- "$@"

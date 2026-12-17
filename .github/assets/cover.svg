@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Nivora Dock — приложения для umbrelOS</title>
+  <desc id="desc">Тёмно-синяя обложка каталога с крупным названием Nivora Dock и геометрической полкой приложений в голубых и тёплых оттенках.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101f32"/>
+      <stop offset="1" stop-color="#17334c"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#bcecff"/>
+      <stop offset="1" stop-color="#81bee6"/>
+    </linearGradient>
+    <clipPath id="cover"><rect width="1200" height="360" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#cover)">
+    <rect width="1200" height="360" fill="url(#background)"/>
+    <circle cx="1110" cy="60" r="284" fill="#7ea891" opacity=".06"/>
+    <circle cx="1110" cy="60" r="205" fill="none" stroke="#9abfa9" stroke-opacity=".11"/>
+    <path d="M688 0v360" stroke="#82a28d" stroke-opacity=".15"/>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="64" y="65" fill="#a9c7dd" font-size="16" font-weight="600" letter-spacing="4">КАТАЛОГ ПРИЛОЖЕНИЙ</text>
+      <text x="58" y="198" fill="#f0f6e7" font-size="98" font-weight="700" letter-spacing="-6">Nivora Dock</text>
+      <text x="66" y="251" fill="#c9e6f7" font-size="27">Приложения для umbrelOS</text>
+      <path d="M66 304h50" stroke="#99d9f5" stroke-width="3"/>
+      <text x="132" y="310" fill="#a9c7dd" font-size="17" letter-spacing=".4">Ваш сервер. Ваши приложения.</text>
+    </g>
+<g transform="translate(766 51) rotate(-8 171 129)">
+<g transform="translate(0 0)"><rect width="342" height="75" rx="19" fill="#254a69" stroke="#77abc8" stroke-opacity=".4"/><circle cx="306" cy="38" r="7" fill="#f2d8a7"/><path stroke="#99d9f5" stroke-linecap="round" stroke-width="6" d="M30 32h44m-44 12h24"/></g>
+<g transform="translate(0 90)"><rect width="342" height="75" rx="19" fill="url(#tile)" stroke="#77abc8" stroke-opacity=".4"/><circle cx="306" cy="38" r="7" fill="#19364d"/><path stroke="#17334c" stroke-linecap="round" stroke-width="6" d="M30 52V23L56 52V23"/></g>
+<g transform="translate(0 180)"><rect width="342" height="75" rx="19" fill="#254a69" stroke="#77abc8" stroke-opacity=".4"/><circle cx="306" cy="38" r="7" fill="#f2d8a7"/><path stroke="#99d9f5" stroke-linecap="round" stroke-width="6" d="M30 32h44m-44 12h24"/></g>
+</g></g></svg>
