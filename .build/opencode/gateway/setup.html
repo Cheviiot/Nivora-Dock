@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройка сервера · OpenCode</title>
+<style>
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1f1f1f;--muted:#646464;--line:#d8d8d8;--field:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#ededed;--muted:#aaa;--line:#404040;--field:#1b1b1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(380px,100% - 44px);padding:36px 0}
+header{font:bold 23px monospace;letter-spacing:-1.6px;margin-bottom:36px}
+header span,p{color:var(--muted)}
+h1{font-size:22px;letter-spacing:-.7px;margin:0}
+p{margin:6px 0 24px}
+label{display:block;margin:16px 0 6px;font-weight:500}
+input,button{width:100%;border-radius:8px;font:inherit;padding:10px 12px}
+input{border:1px solid var(--line);background:var(--field);color:inherit}
+:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+button{border:none;background:var(--fg);color:var(--bg);font-weight:600;cursor:pointer;margin-top:22px}
+button:disabled{opacity:.6;cursor:wait}
+#message{color:light-dark(#a32c21,#ff9388);margin-top:10px}
+</style>
+<main>
+<header><span>open</span>code</header>
+<h1>Пароль сервера</h1>
+<p>Придумайте отдельный пароль для OpenCode. При входе через Umbrel повторно вводить его не придётся.</p>
+<form method="post" action="/_setup">
+<label for="password">Новый пароль</label>
+<input id="password" type="password" autocomplete="new-password" placeholder="Не менее 12 символов" required minlength="12" maxlength="256">
+<label for="confirm">Повторите пароль</label>
+<input id="confirm" type="password" autocomplete="new-password" required>
+<div role="alert" id="message"></div>
+<button disabled>Открыть OpenCode</button>
+</form>
+</main>
+<script src="/_setup.js"></script>
+</html>

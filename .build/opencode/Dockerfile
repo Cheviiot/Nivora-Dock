@@ -19,6 +19,8 @@ RUN curl -fsSL https://sh.rustup.rs -o /tmp/install-rust && \
     sh /tmp/install-rust -y --no-modify-path --profile minimal --component rustfmt,clippy,rust-analyzer \
     && chown -R opencode:opencode /opt/rustup /opt/cargo
 ENV HOME=/home/opencode CARGO_HOME=/home/opencode/.cargo PATH="/home/opencode/.local/bin:/home/opencode/.cargo/bin:/opt/cargo/bin:${PATH}"
+COPY gateway /tmp/gateway
+RUN cd /tmp/gateway && GO111MODULE=off go test -v . && GO111MODULE=off go build -o /usr/local/bin/opencode-gateway . && go clean -cache && rm -rf /tmp/gateway
 COPY smoke.sh AGENTS.md opencode.json /opt/nivora/
 COPY --chmod=755 start.sh desktop-test /usr/local/bin/
 USER 1000:1000

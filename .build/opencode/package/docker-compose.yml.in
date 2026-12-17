@@ -3,12 +3,13 @@ services:
     environment:
       APP_HOST: nivora-opencode_app_1
       APP_PORT: 4096
+      PROXY_AUTH_ADD: "true"
   app:
     image: ghcr.io/cheviiot/nivora-opencode@sha256:IMAGE_DIGEST
     restart: on-failure
     user: "1000:1000"
     shm_size: 512mb
     environment:
-      OPENCODE_PASSWORD: ${APP_PASSWORD}
+      SETUP_KEY: ${APP_PASSWORD}
     volumes:
       - ${APP_DATA_DIR}/data/home:/home/opencode

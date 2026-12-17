@@ -14,7 +14,8 @@ def render(digest, target):
     if compose.count("sha256:IMAGE_DIGEST") != 1:
         raise ValueError("Expected one image placeholder")
     version = re.search(r'(?m)^version: "([^"]+)"$', manifest).group(1)
-    if f"@opencode/cli@{version} " not in (source / "Dockerfile").read_text():
+    cli_version = version.split("-")[0]
+    if f"@opencode/cli@{cli_version} " not in (source / "Dockerfile").read_text():
         raise ValueError("CLI and manifest versions differ")
     target.mkdir(parents=True, exist_ok=False)
     (target / "docker-compose.yml").write_text(compose.replace("sha256:IMAGE_DIGEST", digest))
