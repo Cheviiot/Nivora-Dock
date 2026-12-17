@@ -14,7 +14,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - run: python3 .github/test.py
       - name: Validate Umbrel Compose configuration
         run: |
@@ -41,10 +41,10 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Build native image
         run: |
-          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+          docker build --provenance=false --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" -t nivora-dev .build/opencode
           test "$(docker inspect -f '{{.Architecture}}' nivora-dev)" = "$ARCH"
       - name: Test with an empty persistent home
@@ -63,7 +63,7 @@ jobs:
           docker push "$tag"
           docker inspect -f '{{index .RepoDigests 0}}' "$tag" > "$ARCH.txt"
           grep -Ex "ghcr[.]io/cheviiot/nivora-opencode@sha256:[0-9a-f]{64}" "$ARCH.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.ref == 'refs/heads/main'
         with:
           name: digest-${{ matrix.arch }}
@@ -77,8 +77,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: digest-*
           merge-multiple: true
@@ -94,8 +94,14 @@ jobs:
           digest=$(docker buildx imagetools inspect "$tag" --format "{{json .Manifest}}" | jq -er .digest)
           docker buildx imagetools inspect "$IMAGE@$digest"
           python3 .github/package.py "$digest" stage
-          echo "OpenCode candidate: `$IMAGE@$digest`" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+          if docker --config "$(mktemp -d)" buildx imagetools inspect "$IMAGE@$digest" >/dev/null; then
+            echo "Anonymous registry access verified." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Anonymous access failed. Check GHCR visibility before publishing to Umbrel."
+            echo "Blocked for store release: anonymous pull requires verification." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'OpenCode candidate: `%s`\n' "$IMAGE@$digest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: nivora-opencode-candidate
           path: stage/
