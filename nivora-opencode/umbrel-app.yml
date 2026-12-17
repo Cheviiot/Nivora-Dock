@@ -1,0 +1,28 @@
+manifestVersion: 1
+id: nivora-opencode
+name: OpenCode · Nivora Dock
+icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
+version: "2.5.1"
+category: developer
+tagline: Разработка и тестирование в OpenCode
+description: >-
+  Оригинальный OpenCode с окружением Debian, Rust, Python, Go, Node.js и C++.
+  Для тестов доступны Chromium и виртуальный экран Xvfb.
+  Агент имеет sudo без пароля и полный доступ к данным приложения.
+  Используйте только доверенные проекты. Пакеты apt не переживают замену контейнера.
+developer: Anomaly
+website: https://opencode.ai/
+repo: https://github.com/Cheviiot/Nivora-Dock
+support: https://github.com/Cheviiot/Nivora-Dock/issues
+port: 14096
+storage:
+  dataRoot: data
+dependencies: []
+gallery:
+  - https://getumbrel.github.io/umbrel-apps-gallery/opencode/1.webp
+path: ""
+defaultUsername: opencode
+defaultPassword: ""
+deterministicPassword: true
+submitter: Cheviiot
+releaseNotes: Первая тестовая сборка Nivora Dock.

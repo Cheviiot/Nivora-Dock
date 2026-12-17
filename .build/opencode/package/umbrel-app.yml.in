@@ -1,6 +1,7 @@
 manifestVersion: 1
 id: nivora-opencode
 name: OpenCode · Nivora Dock
+icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
 version: "2.5.1"
 category: developer
 tagline: Разработка и тестирование в OpenCode
@@ -17,7 +18,8 @@ port: 14096
 storage:
   dataRoot: data
 dependencies: []
-gallery: []
+gallery:
+  - https://getumbrel.github.io/umbrel-apps-gallery/opencode/1.webp
 path: ""
 defaultUsername: opencode
 defaultPassword: ""
