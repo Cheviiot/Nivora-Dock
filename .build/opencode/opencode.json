@@ -4,7 +4,7 @@
       "playwright": {
         "type": "local",
         "command": [
-          "mcp-server-playwright",
+          "playwright-mcp",
           "--headless",
           "--isolated",
           "--executable-path",

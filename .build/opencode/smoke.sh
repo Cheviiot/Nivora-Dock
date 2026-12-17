@@ -2,7 +2,7 @@
 set -eu
 test "$(id -u)" = 1000
 sudo -n true
-for tool in opencode cargo rustc node go bun pnpm uv clang gh chromium weston mcp-server-playwright; do
+for tool in opencode cargo rustc node go bun pnpm uv clang gh chromium weston playwright-mcp; do
   command -v "$tool"
 done
 rustc --version

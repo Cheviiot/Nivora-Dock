@@ -30,3 +30,5 @@ with tempfile.TemporaryDirectory() as work:
     assert run().returncode == 0
     assert all(p.read_text() == "custom" for p in cfg.iterdir())
 print("Startup, preservation, XML, JSON and shell checks passed")
+mcp = json.loads((src / "opencode.json").read_text())["mcp"]["servers"]
+assert mcp["playwright"]["command"][0] in (src / "smoke.sh").read_text().replace(";", " ").split()
