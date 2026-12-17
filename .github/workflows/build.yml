@@ -2,24 +2,102 @@ name: OpenCode
 on:
   push:
     branches: [main]
+    paths:
+      - '.build/opencode/**'
+      - '.github/**'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  IMAGE: ghcr.io/cheviiot/nivora-opencode
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/test.py
+      - name: Validate Umbrel Compose configuration
+        run: |
+          python3 .github/package.py "sha256:$(printf '%064d' 0)" stage
+          cd stage/nivora-opencode
+          echo "services: {app_proxy: {image: test-proxy}}" > proxy.yml
+          APP_DATA_DIR="$PWD" APP_PASSWORD=test docker compose -f docker-compose.yml \
+            -f proxy.yml config -q
   image:
     needs: verify
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t nivora-dev .build/opencode
-      - run: docker run --rm --entrypoint sh nivora-dev /opt/nivora/smoke.sh
+      - name: Build native image
+        run: |
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" -t nivora-dev .build/opencode
+          test "$(docker inspect -f '{{.Architecture}}' nivora-dev)" = "$ARCH"
+      - name: Test with an empty persistent home
+        run: |
+          home=$(mktemp -d)
+          sudo chown 1000:1000 "$home"
+          docker run --rm -v "$home:/home/opencode" --entrypoint sh nivora-dev /opt/nivora/smoke.sh
+      - name: Push tested image
+        if: github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$ARCH"
+          docker tag nivora-dev "$tag"
+          docker push "$tag"
+          docker inspect -f '{{index .RepoDigests 0}}' "$tag" > "$ARCH.txt"
+          grep -Ex "ghcr[.]io/cheviiot/nivora-opencode@sha256:[0-9a-f]{64}" "$ARCH.txt"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ matrix.arch }}.txt
+          overwrite: true
+  candidate:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          merge-multiple: true
+      - name: Assemble and verify both platforms
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:rc-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker buildx imagetools create -t "$tag" "$(cat amd64.txt)" "$(cat arm64.txt)"
+          docker buildx imagetools inspect "$tag" --raw > index.json
+          jq -e '[.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"]' index.json
+          digest=$(docker buildx imagetools inspect "$tag" --format "{{json .Manifest}}" | jq -er .digest)
+          docker buildx imagetools inspect "$IMAGE@$digest"
+          python3 .github/package.py "$digest" stage
+          echo "OpenCode candidate: `$IMAGE@$digest`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nivora-opencode-candidate
+          path: stage/
+          include-hidden-files: true
+          overwrite: true
