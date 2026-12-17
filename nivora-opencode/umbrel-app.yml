@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-opencode
 name: OpenCode
 icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
-version: "2.5.1-1"
+version: "2.5.1-2"
 category: developer
 tagline: Разработка и тестирование в OpenCode
 description: >-
@@ -24,4 +24,4 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 submitter: Cheviiot
-releaseNotes: Задайте пароль сервера при первом запуске. Для дальнейшего входа используется авторизация Umbrel. Оставьте её включённой.
+releaseNotes: Выберите глобальные правила OpenCode при настройке. Изменённые вручную файлы AGENTS.md сохраняются.
