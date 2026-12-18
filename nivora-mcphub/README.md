@@ -42,14 +42,16 @@
         "headers": {
           "Authorization": "Bearer {env:MCPHUB_TOKEN}"
         },
-        "oauth": false
+        "oauth": false,
+        "protocol": "legacy",
+        "codemode": false
       }
     }
   }
 }
 ```
 
-Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Альтернатива для серверной сборки — `Bearer {file:~/.config/opencode/mcphub-token}` и отдельный файл с ключом (права 0600). Проверка подключения: `opencode mcp list`. [Документация OpenCode V2](https://opencode.ai/docs/mcp-servers). Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
+Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Альтернатива для серверной сборки — `Bearer {file:~/.config/opencode/mcphub-token}` и отдельный файл с ключом (права 0600). Для MCPHub 1.3.15 и OpenCode 2.5.1 в примере указан совместимый MCP-транспорт `legacy` и прямой вызов инструментов вместо Code Mode. Проверяйте соединение реальным запросом к разрешённому инструменту: в отдельном тестовом процессе OpenCode 2.5.1 команда `mcp list --standalone` не отобразила сервер, хотя агент успешно выполнил MCP-инструмент. [Документация OpenCode V2](https://opencode.ai/docs/mcp-servers). Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
 
 ### Claude Code
 
