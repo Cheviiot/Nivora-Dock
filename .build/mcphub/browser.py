@@ -22,5 +22,15 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("heading", name="time", exact=True)).to_be_visible(timeout=20000)
     expect(page.get_by_role("button", name="Установить · uvx")).to_be_visible(timeout=20000)
     expect(page.locator("html")).to_have_attribute("lang", "ru")
+    page.get_by_role("button", name="Установить · uvx").click()
+    dialog = page.get_by_role("dialog")
+    dialog.locator("#server-name").fill("time-ui")
+    dialog.locator('input[value="--local-timezone=${TZ}"]').fill("--local-timezone=UTC")
+    with page.expect_response(lambda response:
+            response.request.method == "POST" and response.url.endswith("/api/servers"),
+            timeout=120000) as installed:
+        dialog.locator('button[type="submit"]').click()
+    assert installed.value.ok and installed.value.json()["success"], "Registry installation failed"
+    expect(dialog).not_to_be_visible(timeout=20000)
     browser.close()
-print("Russian browser login and Registry detail with install action passed")
+print("Russian browser login and Registry installation passed")
