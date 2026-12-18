@@ -14,7 +14,7 @@
 </p>
 
 <!-- package-count -->
-<p align="center"><strong>1 приложение</strong> &nbsp;·&nbsp; 1 категория</p>
+<p align="center"><strong>2 приложения</strong> &nbsp;·&nbsp; 1 категория</p>
 
 ## Каталог
 
@@ -32,7 +32,7 @@ https://github.com/Cheviiot/Nivora-Dock
 
 <table width="100%">
   <tr>
-    <td width="100%" valign="top">
+    <td width="50%" valign="top">
       <!-- package-card:nivora-opencode -->
       <h3><a href="nivora-opencode/README.md"><img src="https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg" width="64" height="64" alt=""><br>OpenCode</a></h3>
       <p>ИИ-агент для разработки в браузере и настольном клиенте. Встроенный Tailscale для удалённого доступа.</p>
@@ -40,6 +40,15 @@ https://github.com/Cheviiot/Nivora-Dock
       <p><sub>Версия <code>2.5.1-3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-opencode -->
       <p><a href="docs/installation.md#установка-opencode"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-opencode/README.md">О пакете</a> · <a href="https://opencode.ai/">Сайт</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <!-- package-card:nivora-mcphub -->
+      <h3><a href="nivora-mcphub/README.md"><img src="https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/docs/favicon.svg" width="64" height="64" alt=""><br>MCPHub</a></h3>
+      <p>Менеджер MCP-серверов с каталогом и единым подключением для ИИ-агентов.</p>
+      <!-- package-meta:nivora-mcphub -->
+      <p><sub>Версия <code>1.3.15</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <!-- /package-meta:nivora-mcphub -->
+      <p><a href="nivora-mcphub/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-mcphub/README.md">О пакете</a> · <a href="https://www.mcphub.app/">Сайт</a></p>
     </td>
   </tr>
 </table>

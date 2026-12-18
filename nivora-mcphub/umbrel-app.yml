@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: nivora-mcphub
+name: MCPHub
+icon: https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/docs/favicon.svg
+version: "1.3.15"
+category: ai
+tagline: Менеджер MCP-серверов для ИИ-агентов
+description: >-
+  MCPHub объединяет инструменты и данные разных MCP-серверов в одном интерфейсе. Устанавливайте серверы из встроенного каталога, добавляйте собственные команды и удалённые подключения, объединяйте инструменты в группы и следите за состоянием соединений.
+
+
+  Подключите OpenCode, Claude Code или Codex к общему HTTP endpoint. Для каждого клиента можно создать отдельный ключ доступа и ограничить доступ определёнными серверами или группами.
+
+
+  Оригинальный MCPHub поддерживает русский интерфейс, локальные серверы stdio (npm и uvx), удалённые Streamable HTTP и SSE, управление пользователями и ключами. Каталог доступен через интернет.
+
+
+  При первом входе используйте имя admin и пароль из карточки Umbrel. Затем смените пароль в MCPHub. Для удалённого доступа используйте Tailscale на Umbrel. Не открывайте приложение в публичный интернет. Устанавливайте только доверенные MCP-серверы: локальные команды выполняются внутри общего контейнера и могут обращаться к его данным.
+
+
+  Настройки, установленные серверы, ключи и пользовательские данные сохраняются при обновлении контейнера. Удаление приложения через Umbrel может удалить эти данные. Сохраняйте резервную копию.
+developer: samanhappy
+website: https://www.mcphub.app/
+repo: https://github.com/samanhappy/mcphub
+support: https://github.com/Cheviiot/Nivora-Dock/issues
+port: 14098
+storage:
+  dataRoot: data
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/assets/dashboard.png
+path: ""
+defaultUsername: admin
+defaultPassword: ""
+deterministicPassword: true
+submitter: Cheviiot
+releaseNotes: >-
+  Первая версия MCPHub в Nivora Dock на базе оригинального стабильного релиза 1.3.15. Официальный образ для amd64 и arm64, единый MCP endpoint, встроенный каталог, собственная авторизация и постоянное хранилище данных.

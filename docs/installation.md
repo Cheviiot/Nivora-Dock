@@ -9,6 +9,10 @@
 https://github.com/Cheviiot/Nivora-Dock
 ```
 
+## Установка MCPHub
+
+Выберите **MCPHub** в Nivora Dock и нажмите **Install**. Вход: `admin` и пароль из карточки приложения. [Инструкция по настройке и подключению клиентов](../nivora-mcphub/README.md).
+
 ## Установка OpenCode
 
 [Состав пакета](../nivora-opencode/README.md#что-входит-в-сборку) · [Данные и обновления](../nivora-opencode/README.md#данные-и-обновления)

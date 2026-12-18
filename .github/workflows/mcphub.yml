@@ -1,0 +1,44 @@
+name: MCPHub
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nivora-mcphub/**'
+      - '.build/mcphub/**'
+      - '.github/workflows/mcphub.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install browser test tools
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          python3 -m pip install --user playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Test official MCPHub image and persistent data
+        run: |
+          set -eu
+          export APP_DATA_DIR="$(mktemp -d)"
+          mkdir "$APP_DATA_DIR/data"
+          sudo chown 1000:1000 "$APP_DATA_DIR/data"
+          export APP_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$APP_PASSWORD"
+          compose=(docker compose -p nivora-mcphub-test -f nivora-mcphub/docker-compose.yml -f .build/mcphub/compose.test.yml)
+          trap '"${compose[@]}" down --remove-orphans; sudo rm -rf "$APP_DATA_DIR"' EXIT
+          "${compose[@]}" config -q
+          "${compose[@]}" up -d server
+          python3 -m pip install --user requests
+          export MCPHUB_RESTART_COMMAND='["docker","compose","-p","nivora-mcphub-test","-f","nivora-mcphub/docker-compose.yml","-f",".build/mcphub/compose.test.yml","up","-d","--force-recreate","server"]'
+          python3 .build/mcphub/smoke.py
+          if [ "$(uname -m)" = x86_64 ]; then
+            python3 .build/mcphub/browser.py
+          fi

@@ -1,0 +1,6 @@
+services:
+  app_proxy:
+    image: busybox:1.37
+  server:
+    ports:
+      - "127.0.0.1:14098:3000"

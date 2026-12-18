@@ -1,0 +1,29 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: nivora-mcphub_server_1
+      APP_PORT: 3000
+      PROXY_AUTH_ADD: "false"
+  server:
+    image: docker.io/samanhappy/mcphub:1.3.15@sha256:f7fc765d6f8a70647ed8cbd9a94194f9afbf44a80beaa947579ddd5bb0b28f0b
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    environment:
+      HOME: /app/data/home
+      MCPHUB_SETTING_PATH: /app/data/mcp_settings.json
+      MCPHUB_DATA_DIR: /app/data
+      ADMIN_PASSWORD: ${APP_PASSWORD}
+      TZ: UTC
+    volumes:
+      - ${APP_DATA_DIR}/data:/app/data
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        : "$${ADMIN_PASSWORD:?Umbrel app password is required}"
+        mkdir -p "$$HOME"
+        JWT_SECRET="$$(node -e 'const fs=require("fs"), crypto=require("crypto"); const p="/app/data/.jwt-secret"; if (!fs.existsSync(p)) fs.writeFileSync(p,crypto.randomBytes(32).toString("hex"),{flag:"wx",mode:0o600}); const s=fs.readFileSync(p,"utf8"); if (!/^[0-9a-f]{64}$$/.test(s)) throw Error("Invalid JWT secret"); process.stdout.write(s)')"
+        MCPHUB_CREDENTIAL_ENCRYPTION_KEY="$$(node -e 'const fs=require("fs"), crypto=require("crypto"); const p="/app/data/.credential-key"; if (!fs.existsSync(p)) fs.writeFileSync(p,crypto.randomBytes(32).toString("base64"),{flag:"wx",mode:0o600}); const s=fs.readFileSync(p,"utf8"); if (Buffer.from(s,"base64").length!==32) throw Error("Invalid credential key"); process.stdout.write(s)')"
+        export JWT_SECRET MCPHUB_CREDENTIAL_ENCRYPTION_KEY
+        exec /usr/local/bin/entrypoint.sh node dist/index.js

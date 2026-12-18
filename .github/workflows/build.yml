@@ -4,7 +4,9 @@ on:
     branches: [main]
     paths:
       - '.build/opencode/**'
-      - '.github/**'
+      - '.github/package.py'
+      - '.github/test.py'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 permissions:
   contents: read
