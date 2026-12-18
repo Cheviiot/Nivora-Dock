@@ -30,25 +30,26 @@
 
 ### OpenCode
 
-Добавьте в существующий `opencode.json` (не заменяйте другие настройки):
+Для OpenCode V2 (в том числе сборки Nivora Dock) добавьте сервер в `mcp.servers` существующего `opencode.json`. Не заменяйте другие настройки:
 
 ```json
 {
   "mcp": {
-    "mcphub": {
-      "type": "remote",
-      "url": "http://umbrel.local:14098/mcp",
-      "headers": {
-        "Authorization": "Bearer {env:MCPHUB_TOKEN}"
-      },
-      "oauth": false,
-      "enabled": true
+    "servers": {
+      "mcphub": {
+        "type": "remote",
+        "url": "http://umbrel.local:14098/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:MCPHUB_TOKEN}"
+        },
+        "oauth": false
+      }
     }
   }
 }
 ```
 
-Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
+Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Альтернатива для серверной сборки — `Bearer {file:~/.config/opencode/mcphub-token}` и отдельный файл с ключом (права 0600). Проверка подключения: `opencode mcp list`. [Документация OpenCode V2](https://opencode.ai/docs/mcp-servers). Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
 
 ### Claude Code
 
