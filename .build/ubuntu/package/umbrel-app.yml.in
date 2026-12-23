@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: nivora-ubuntu
+name: Ubuntu
+icon: https://assets.ubuntu.com/v1/ce518a18-CoF-2022_solid+O.svg
+version: "26.10-1"
+category: utilities
+tagline: Полноценный рабочий стол Linux на сервере
+description: >-
+  Ubuntu 26.10 с оригинальным GNOME 51 и Wayland. Открывайте файлы, работайте с терминалом, текстовыми редакторами и графическими Linux-приложениями прямо в браузере с помощью IronRDP.
+
+
+  Приложение запускает отдельный контейнер Linux с собственным домашним каталогом, настройками GNOME и сетевым доступом. Доступ через браузер защищён Umbrel и локальной учётной записью. В веб-клиенте выберите RDP и адрес desktop:3389; имя desktop, пароль — из карточки приложения.
+
+
+  Для подключения нативным RDP-клиентом используйте адрес Umbrel и порт 14389, имя desktop и тот же пароль. При первом подключении проверьте сертификат. Для удалённого доступа используйте Tailscale; не публикуйте порт RDP в интернет.
+
+
+  Домашний каталог и ключи сохраняются при обновлении. Самостоятельно установленные системные пакеты не сохраняются при замене образа. Контейнер не требует привилегированного режима. В этой версии не поддерживаются системная блокировка экрана и RDP-буфер обмена.
+
+
+  Ubuntu 26.10 — промежуточный стабильный выпуск, не LTS; поддержка до июля 2027 года.
+developer: Canonical
+website: https://ubuntu.com/desktop
+repo: https://github.com/Cheviiot/Nivora-Dock
+support: https://github.com/Cheviiot/Nivora-Dock/issues
+port: 14099
+storage:
+  dataRoot: data
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/.build/ubuntu/gallery/desktop.png
+path: ""
+defaultUsername: desktop
+defaultPassword: ""
+deterministicPassword: true
+submitter: Cheviiot
+releaseNotes: >-
+  Первая сборка Ubuntu 26.10 с GNOME 51, оригинальным GNOME Remote Desktop и веб-клиентом IronRDP. Доступ ограничен одной сессией Linux.

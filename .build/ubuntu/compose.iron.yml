@@ -1,0 +1,40 @@
+# Loopback-only local acceptance stack; no public ports.
+services:
+  desktop:
+    image: ${DESKTOP_IMAGE:-ubuntu-dev}
+    environment:
+      RDP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
+      LANG: ru_RU.UTF-8
+    volumes:
+      - home:/home/desktop
+    shm_size: 512mb
+    ports: ["127.0.0.1:13389:3389"]
+    networks: [default, rdp]
+  gateway:
+    image: docker.io/devolutions/devolutions-gateway:2027.1.0@sha256:be0257cb906d3acee8c0e468e3dccecc37f9b772b8726d894d167dc9bd5a4d7c
+    environment:
+      WEB_APP_ENABLED: "true"
+      WEB_APP_USERNAME: desktop
+      WEB_APP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
+      TCP_ENABLED: "false"
+      DGATEWAY_CONFIG_PATH: /var/lib/gateway
+    volumes: [gateway:/var/lib/gateway]
+    networks: [rdp]
+  front:
+    image: ${DESKTOP_IMAGE:-ubuntu-dev}
+    entrypoint: ["/usr/local/bin/desktop-gateway"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GATEWAY_URL: http://gateway:7171
+      DESKTOP_TARGET: desktop:3389
+    ports: ["127.0.0.1:14102:8080"]
+    networks: [default, rdp]
+networks:
+  rdp:
+    internal: true
+volumes:
+  home:
+  gateway:

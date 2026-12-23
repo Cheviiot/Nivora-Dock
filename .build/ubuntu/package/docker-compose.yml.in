@@ -1,0 +1,49 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: nivora-ubuntu_front_1
+      APP_PORT: 8080
+  desktop:
+    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:IMAGE_DIGEST
+    restart: on-failure
+    shm_size: 512mb
+    environment:
+      RDP_PASSWORD: ${APP_PASSWORD}
+      LANG: ru_RU.UTF-8
+    volumes:
+      - ${APP_DATA_DIR}/data/home:/home/desktop
+    ports:
+      - "14389:3389"
+    networks:
+      - default
+      - rdp
+  gateway:
+    image: docker.io/devolutions/devolutions-gateway:2027.1.0@sha256:be0257cb906d3acee8c0e468e3dccecc37f9b772b8726d894d167dc9bd5a4d7c
+    restart: on-failure
+    environment:
+      WEB_APP_ENABLED: "true"
+      WEB_APP_USERNAME: desktop
+      WEB_APP_PASSWORD: ${APP_PASSWORD}
+      TCP_ENABLED: "false"
+      DGATEWAY_CONFIG_PATH: /var/lib/gateway
+    volumes:
+      - ${APP_DATA_DIR}/data/gateway:/var/lib/gateway
+    networks:
+      - rdp
+  front:
+    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:IMAGE_DIGEST
+    restart: on-failure
+    entrypoint: ["/usr/local/bin/desktop-gateway"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GATEWAY_URL: http://gateway:7171
+      DESKTOP_TARGET: desktop:3389
+    networks:
+      - default
+      - rdp
+networks:
+  rdp:
+    internal: true

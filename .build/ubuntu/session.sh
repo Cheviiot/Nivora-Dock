@@ -20,6 +20,13 @@ if [[ ! -e "$tls/.configured" ]]; then
     touch "$tls/.configured"
 fi
 unset RDP_PASSWORD
+if [[ ! -e "$tls/.desktop-defaults" ]]; then
+    gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('xkb', 'ru')]"
+    # The image includes the original GNOME backgrounds.
+    gsettings set org.gnome.desktop.background picture-uri 'file:///usr/share/backgrounds/gnome/adwaita-l.jxl'
+    gsettings set org.gnome.desktop.background picture-uri-dark 'file:///usr/share/backgrounds/gnome/adwaita-d.jxl'
+    touch "$tls/.desktop-defaults"
+fi
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless enable true
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless negotiate-port false
 dbus-update-activation-environment XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE WAYLAND_DISPLAY GDK_BACKEND
@@ -33,6 +40,11 @@ gnome-shell --headless --wayland &
 shell=$!
 trap 'kill "$shell" "$pw" "$wp" "$pulse" "${rdp:-}" 2>/dev/null || true' EXIT
 timeout 60 gdbus wait --session org.gnome.Mutter.RemoteDesktop
+# A headless container does not have the full GDM/systemd user session.
+# Start user-facing GNOME settings services explicitly.
+for daemon in keyboard media-keys sound color xsettings; do
+    "/usr/libexec/gsd-$daemon" &
+done
 /usr/libexec/gnome-remote-desktop-daemon --headless --rdp-port 3389 &
 rdp=$!
 wait -n "$shell" "$rdp" "$pw"
