@@ -28,7 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gnome-keyring gnome-backgrounds language-pack-gnome-ru language-pack-ru dconf-service adwaita-icon-theme fonts-dejavu fonts-liberation \
     pipewire pipewire-pulse wireplumber xdg-desktop-portal-gnome \
     libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers \
-    curl git python3 xwayland \
+    curl git python3 python3-argon2 xwayland \
     && rm -rf /var/lib/apt/lists/* \
     && locale-gen en_US.UTF-8 ru_RU.UTF-8 \
     && if getent passwd 1000 >/dev/null; then usermod -l desktop -d /home/desktop -m "$(getent passwd 1000 | cut -d: -f1)"; else useradd -m -u 1000 -s /bin/bash desktop; fi
@@ -39,6 +39,7 @@ RUN dpkg -i /tmp/rdp/*.deb && rm -rf /tmp/rdp \
 ENV LANG=en_US.UTF-8 GRD_CONTAINER_DISABLE_CLIPBOARD=1
 COPY --chmod=755 start.sh /usr/local/bin/desktop-start
 COPY --chmod=755 session.sh /usr/local/bin/desktop-session
+COPY --chmod=755 gateway-init.py /usr/local/bin/gateway-init.py
 COPY --from=gateway-build /desktop-gateway /usr/local/bin/desktop-gateway
 EXPOSE 3389 8080
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/desktop-start"]

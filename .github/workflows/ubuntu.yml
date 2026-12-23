@@ -38,7 +38,8 @@ jobs:
         working-directory: .build/ubuntu
         run: |
           export RDP_PASSWORD="$(openssl rand -hex 24)"
-          trap 'docker compose -f compose.iron.yml down -v' EXIT
+          echo "::add-mask::$RDP_PASSWORD"
+          trap 'rc=$?; if [ "$rc" -ne 0 ]; then docker compose -f compose.iron.yml ps -a; docker compose -f compose.iron.yml logs --tail 80; fi; docker compose -f compose.iron.yml down -v; exit "$rc"' EXIT
           docker compose -f compose.iron.yml config -q
           docker compose -f compose.iron.yml up -d
           timeout 120 bash -c 'until (echo >/dev/tcp/127.0.0.1/13389) 2>/dev/null; do sleep 2; done'

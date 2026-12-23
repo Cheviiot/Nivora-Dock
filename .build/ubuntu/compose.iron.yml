@@ -10,16 +10,27 @@ services:
     shm_size: 512mb
     ports: ["127.0.0.1:13389:3389"]
     networks: [default, rdp]
+  gateway-init:
+    image: ${DESKTOP_IMAGE:-ubuntu-dev}
+    entrypoint: ["/usr/bin/python3", "/usr/local/bin/gateway-init.py"]
+    network_mode: none
+    environment:
+      RDP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
+    volumes:
+      - gateway:/var/lib/gateway
   gateway:
     image: docker.io/devolutions/devolutions-gateway:2027.1.0@sha256:be0257cb906d3acee8c0e468e3dccecc37f9b772b8726d894d167dc9bd5a4d7c
+    restart: on-failure
+    entrypoint: ["/opt/devolutions/gateway/devolutions-gateway"]
     environment:
-      WEB_APP_ENABLED: "true"
-      WEB_APP_USERNAME: desktop
-      WEB_APP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
-      TCP_ENABLED: "false"
       DGATEWAY_CONFIG_PATH: /var/lib/gateway
-    volumes: [gateway:/var/lib/gateway]
-    networks: [rdp]
+    volumes:
+      - gateway:/var/lib/gateway
+    depends_on:
+      gateway-init:
+        condition: service_completed_successfully
+    networks:
+      - rdp
   front:
     image: ${DESKTOP_IMAGE:-ubuntu-dev}
     entrypoint: ["/usr/local/bin/desktop-gateway"]

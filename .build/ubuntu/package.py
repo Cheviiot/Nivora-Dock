@@ -8,7 +8,7 @@ def render(digest: str, target: Path):
         raise ValueError("Immutable SHA-256 digest required")
     source = Path(__file__).parent / "package"
     compose = (source / "docker-compose.yml.in").read_text()
-    assert compose.count("sha256:IMAGE_DIGEST") == 2
+    assert compose.count("sha256:IMAGE_DIGEST") == 3
     target.mkdir(parents=True, exist_ok=False)
     (target / "docker-compose.yml").write_text(compose.replace("sha256:IMAGE_DIGEST", digest))
     (target / "umbrel-app.yml").write_text((source / "umbrel-app.yml.in").read_text())
