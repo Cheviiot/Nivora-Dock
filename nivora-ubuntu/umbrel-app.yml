@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: nivora-ubuntu
 name: Ubuntu
-icon: https://assets.ubuntu.com/v1/ce518a18-CoF-2022_solid+O.svg
+icon: https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ubuntu/icon.svg
 version: "26.10-1"
 category: utilities
 tagline: Полноценный рабочий стол Linux на сервере

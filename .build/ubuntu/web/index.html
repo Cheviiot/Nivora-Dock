@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18181b"><title>Ubuntu</title><link rel="stylesheet" href="/desktop.css"><link rel="icon" href="/icon.svg" type="image/svg+xml"></head>
+<body>
+<main id="desktop" aria-label="Рабочий стол Ubuntu"></main>
+<div id="handle" hidden>
+  <button id="toggle" class="handle" aria-label="Показать панель" aria-expanded="false" title="Управление сеансом"><span></span></button>
+  <nav id="tools" aria-label="Управление сеансом" hidden>
+    <button id="fit" title="Подогнать размер" aria-label="Подогнать размер"><svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8z"/></svg></button>
+    <button id="full" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg></button>
+    <button id="super" title="Клавиша Super" aria-label="Клавиша Super"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16M4 4h16v16H4z"/></svg></button>
+    <button id="reconnect" title="Переподключить" aria-label="Переподключить"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2 6"/></svg></button>
+    <button id="disconnect" title="Отключиться" aria-label="Отключиться" class="danger"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </nav>
+</div>
+<section id="status" class="status" role="status" aria-live="polite"><img src="/icon.svg" alt="" width="64" height="64"><h1>Ubuntu</h1><p id="message">Подключаем рабочий стол…</p><span class="spinner" id="spinner"></span><button id="retry" hidden>Подключиться</button></section>
+<script type="module" src="/desktop.js"></script>
+</body>
+</html>

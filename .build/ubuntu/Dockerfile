@@ -14,6 +14,16 @@ RUN apt-get source gnome-remote-desktop \
     && DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us \
     && mkdir /out && cp ../gnome-remote-desktop_*_$(dpkg --print-architecture).deb /out/
 
+FROM docker.io/library/node:24-bookworm-slim AS web-build
+WORKDIR /src
+COPY web/package*.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY web/index.html web/desktop.css web/desktop.js web/icon.svg web/disable-clipboard.mjs ./
+RUN mkdir -p /out/vendor && cp index.html desktop.css desktop.js icon.svg /out/ \
+    && cp node_modules/@devolutions/iron-remote-desktop/iron-remote-desktop.js /out/vendor/ \
+    && cp node_modules/@devolutions/iron-remote-desktop-rdp/iron-remote-desktop-rdp.js /out/vendor/ \
+    && node disable-clipboard.mjs /out/vendor/iron-remote-desktop.js
+
 FROM docker.io/library/golang:1.27.4 AS gateway-build
 WORKDIR /src
 COPY gateway/ .
@@ -40,6 +50,7 @@ ENV LANG=en_US.UTF-8 GRD_CONTAINER_DISABLE_CLIPBOARD=1
 COPY --chmod=755 start.sh /usr/local/bin/desktop-start
 COPY --chmod=755 session.sh /usr/local/bin/desktop-session
 COPY --chmod=755 gateway-init.py /usr/local/bin/gateway-init.py
+COPY --from=web-build /out/ /usr/local/share/ubuntu-web/
 COPY --from=gateway-build /desktop-gateway /usr/local/bin/desktop-gateway
 EXPOSE 3389 8080
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/desktop-start"]

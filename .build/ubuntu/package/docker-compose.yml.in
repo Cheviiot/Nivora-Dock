@@ -3,6 +3,10 @@ services:
     environment:
       APP_HOST: nivora-ubuntu_front_1
       APP_PORT: 8080
+      PROXY_AUTH_ADD: "true"
+    networks:
+      - default
+      - web
   desktop:
     image: ghcr.io/cheviiot/nivora-ubuntu@sha256:IMAGE_DIGEST
     restart: on-failure
@@ -49,9 +53,12 @@ services:
     environment:
       GATEWAY_URL: http://gateway:7171
       DESKTOP_TARGET: desktop:3389
+      RDP_PASSWORD: ${APP_PASSWORD:?Umbrel app password required}
     networks:
-      - default
+      - web
       - rdp
 networks:
+  web:
+    internal: true
   rdp:
     internal: true

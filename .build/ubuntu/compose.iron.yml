@@ -41,6 +41,7 @@ services:
     environment:
       GATEWAY_URL: http://gateway:7171
       DESKTOP_TARGET: desktop:3389
+      RDP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
     ports: ["127.0.0.1:14102:8080"]
     networks: [default, rdp]
 networks:

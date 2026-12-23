@@ -58,7 +58,7 @@ https://github.com/Cheviiot/Nivora-Dock
   <tr>
     <td width="50%" valign="top">
       <!-- package-card:nivora-ubuntu -->
-      <h3><a href="nivora-ubuntu/README.md"><img src="https://assets.ubuntu.com/v1/ce518a18-CoF-2022_solid+O.svg" width="64" height="64" alt=""><br>Ubuntu</a></h3>
+      <h3><a href="nivora-ubuntu/README.md"><img src="nivora-ubuntu/icon.svg" width="64" height="64" alt=""><br>Ubuntu</a></h3>
       <p>Полноценный Linux с GNOME. Работа в браузере и через нативный RDP.</p>
       <!-- package-meta:nivora-ubuntu -->
       <p><sub>Версия <code>26.10-1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
