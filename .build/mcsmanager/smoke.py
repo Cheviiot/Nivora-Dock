@@ -4,6 +4,7 @@ import json
 import secrets
 import subprocess
 import time
+from urllib.parse import urlencode
 from urllib.request import build_opener, HTTPCookieProcessor, Request
 
 base = "http://127.0.0.1:14100"
@@ -35,24 +36,36 @@ def verify(first):
         assert b"<html" in page.read().lower()
     if first:
         assert call(client, "auth/install", account) is True
-    else:
-        assert call(client, "auth/login", account)
+    token = call(client, "auth/login", account)
+    assert isinstance(token, str) and token
     for _ in range(30):
         overview = call(client, "overview")
         if isinstance(overview, dict) and overview["remoteCount"]["available"] == 1:
             assert len(overview["remote"]) == 1
             node = overview["remote"][0]
             assert node["available"] and node["ip"] == "localhost"
-            return node["uuid"]
+            return client, token, node["uuid"]
         time.sleep(2)
     raise RuntimeError("Local daemon not connected")
 
 
-node_id = verify(True)
+client, token, node_id = verify(True)
+params = urlencode({"daemonId": node_id, "token": token})
+instance = call(client, "instance?" + params, {
+    "nickname": "NivoraTest", "type": "minecraft/java", "startCommand": "java -version",
+    "stopCommand": "stop", "processType": "general"
+})
+assert isinstance(instance, dict) and instance.get("instanceUuid")
+
 subprocess.run(compose + ["exec", "-T", "daemon", "java", "-version"], check=True)
 subprocess.run(compose + ["exec", "-T", "daemon", "sh", "-ec",
                "mkdir -p data/InstanceData && echo ok > data/InstanceData/.test"], check=True)
 subprocess.run(compose + ["up", "-d", "--force-recreate", "web", "daemon"], check=True)
-assert verify(False) == node_id
+client, token, restored_id = verify(False)
+assert restored_id == node_id
+params = urlencode({"daemonId": node_id, "token": token, "uuid": instance["instanceUuid"]})
+restored = call(client, "instance?" + params)
+assert restored["instanceUuid"] == instance["instanceUuid"]
+assert restored["config"]["nickname"] == "NivoraTest"
 subprocess.run(compose + ["exec", "-T", "daemon", "grep", "-x", "ok", "data/InstanceData/.test"], check=True)
 print("Panel login, daemon pairing, Java and persistent storage passed")

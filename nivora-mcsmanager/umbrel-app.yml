@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: nivora-mcsmanager
 name: MCSManager
-icon: https://raw.githubusercontent.com/MCSManager/MCSManager/v10.22.3/frontend/src/assets/logo.png
+icon: https://avatars.githubusercontent.com/u/96219710?v=4
 version: "10.22.3"
 category: gaming
 tagline: Управление игровыми серверами в браузере
