@@ -156,7 +156,7 @@ def phase_one(base, data_dir, token_file):
 
     db_path = data_dir / "ochag.db"
     assert db_path.is_file(), "Clean ochag.db was not created"
-    con = sqlite3.connect(db_path)
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
         assert con.execute("PRAGMA user_version").fetchone()[0] == 1
         app_id = con.execute("PRAGMA application_id").fetchone()[0]

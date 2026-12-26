@@ -53,6 +53,7 @@ jobs:
           export DATA_DIR="$(mktemp -d)"
           export TOKEN_FILE="$(mktemp)"
           sudo chown 1000:1000 "$DATA_DIR"
+          sudo chmod 755 "$DATA_DIR"
           chmod 600 "$TOKEN_FILE"
           trap 'docker rm -f ochag-smoke >/dev/null 2>&1 || true; sudo rm -rf "$DATA_DIR"; rm -f "$TOKEN_FILE"' EXIT
           docker run -d --name ochag-smoke --cpus 2 --memory 3g \
