@@ -16,7 +16,8 @@ account = {"username": "storetest", "password": "Nv3" + secrets.token_hex(12)}
 def call(client, endpoint, payload=None):
     body = json.dumps(payload).encode() if payload else None
     request = Request(base + "/api/" + endpoint, data=body,
-                      headers={"Content-Type": "application/json", "Origin": base})
+                      headers={"Content-Type": "application/json", "Origin": base,
+                               "X-Requested-With": "XMLHttpRequest"})
     with client.open(request, timeout=10) as response:
         return json.load(response)["data"]
 
