@@ -53,6 +53,15 @@ def verify(first):
 
 
 client, token, node_id = verify(True)
+for _ in range(45):
+    if subprocess.run(compose + ["exec", "-T", "web", "test", "-s", "/opt/mcsmanager/web/data/market_cache.json"]).returncode == 0:
+        break
+    time.sleep(1)
+else:
+    raise RuntimeError("Market cache not created")
+market = call(client, "instance/quick_install_list?token=" + token)
+assert market["languages"] and any(p["language"] == "en_us" for p in market["packages"])
+subprocess.run(compose + ["exec", "-T", "daemon", "node", "--version"], check=True)
 params = urlencode({"daemonId": node_id, "token": token})
 instance = call(client, "instance?" + params, {
     "nickname": "NivoraTest", "type": "minecraft/java", "startCommand": "java -version",

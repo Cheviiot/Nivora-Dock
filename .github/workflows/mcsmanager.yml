@@ -24,5 +24,5 @@ jobs:
           compose=(docker compose -f nivora-mcsmanager/docker-compose.yml -f .build/mcsmanager/compose.test.yml)
           trap '"${compose[@]}" down -v; sudo rm -rf "$APP_DATA_DIR"' EXIT
           "${compose[@]}" config -q
-          "${compose[@]}" up -d web daemon
+          "${compose[@]}" up -d web daemon market
           python3 -B .build/mcsmanager/smoke.py

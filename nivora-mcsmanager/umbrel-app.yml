@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-mcsmanager
 name: MCSManager
 icon: https://avatars.githubusercontent.com/u/96219710?v=4
-version: "10.22.3"
+version: "10.22.3-1"
 category: gaming
 tagline: Управление игровыми серверами в браузере
 description: >-
@@ -26,4 +26,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Cheviiot
 releaseNotes: >-
-  Первый пакет MCSManager в Nivora Dock. Автоматическое подключение локального узла, постоянное хранение настроек и игровых данных.
+  Рынок загружает каталог из официального репозитория MCSManager и сохраняет последнюю рабочую копию при сбоях сети.

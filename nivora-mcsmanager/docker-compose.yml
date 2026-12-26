@@ -34,3 +34,57 @@ services:
     volumes:
       - ${APP_DATA_DIR}/data/daemon/data:/opt/mcsmanager/daemon/data
       - ${APP_DATA_DIR}/data/daemon/logs:/opt/mcsmanager/daemon/logs
+  # Warm MCSManager's 12-hour cache even when the default CDN is unreachable.
+  market:
+    image: docker.io/githubyumao/mcsmanager-web:10.22.3@sha256:bfdbe7d18fd93bb00de729265cc8d2393c7d3cf46d8feb0aea713c916f931e24
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    working_dir: /cache
+    volumes:
+      - ${APP_DATA_DIR}/data/web/data:/cache
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const fs = require("node:fs")
+        const source = "https://script.mcsmanager.com/market.json"
+        const mirror = "https://raw.githubusercontent.com/MCSManager/Script/master/market.json"
+        const cache = "market_cache.json"
+        function usesDefault() {
+          const path = "SystemConfig/config.json"
+          return fs.existsSync(path) && JSON.parse(fs.readFileSync(path)).presetPackAddr === source
+        }
+        function valid(data) {
+          return Array.isArray(data.languages) && Array.isArray(data.packages) &&
+            data.packages.length > 0 && data.packages.every(item => typeof item.title === "string")
+        }
+        async function refresh() {
+          if (!usesDefault()) return 30
+          for (const url of [mirror, source]) {
+            try {
+              const res = await fetch(url, {signal: AbortSignal.timeout(8000)})
+              if (!res.ok) throw Error(String(res.status))
+              const data = await res.json()
+              if (!valid(data)) throw Error("Invalid market")
+              if (!usesDefault()) return 30
+              fs.writeFileSync(cache + ".tmp", JSON.stringify(data))
+              fs.renameSync(cache + ".tmp", cache)
+              console.log("Market packages:", data.packages.length, url)
+              return 21600
+            } catch (err) { console.warn(url, err.message) }
+          }
+          if (usesDefault() && fs.existsSync(cache) && valid(JSON.parse(fs.readFileSync(cache)))) {
+            const now = new Date()
+            fs.utimesSync(cache, now, now)
+            console.warn("Using last known market")
+          }
+          return 600
+        }
+        async function run() {
+          let delay = 5
+          try { delay = await refresh() } catch (err) { console.warn(err.message) }
+          setTimeout(run, delay * 1000)
+        }
+        run()

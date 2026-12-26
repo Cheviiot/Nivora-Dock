@@ -78,7 +78,7 @@ https://github.com/Cheviiot/Nivora-Dock
       <h3><a href="nivora-mcsmanager/README.md"><img src="https://avatars.githubusercontent.com/u/96219710?v=4" width="64" height="64" alt=""><br>MCSManager</a></h3>
       <p>Игровые серверы с веб-консолью, файловым менеджером и расписаниями.</p>
       <!-- package-meta:nivora-mcsmanager -->
-      <p><sub>Версия <code>10.22.3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <p><sub>Версия <code>10.22.3-1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-mcsmanager -->
       <p><a href="nivora-mcsmanager/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-mcsmanager/README.md">О пакете</a> · <a href="https://mcsmanager.com/">Сайт</a></p>
     </td>
