@@ -37,6 +37,8 @@ def verify(first):
         assert b"<html" in page.read().lower()
     if first:
         assert call(client, "auth/install", account) is True
+        # Installation signs in automatically. Start a fresh session for the login token.
+        client = build_opener(HTTPCookieProcessor(CookieJar()))
     token = call(client, "auth/login", account)
     assert isinstance(token, str) and token
     for _ in range(30):
