@@ -5,7 +5,7 @@ services:
       APP_PORT: 8081
       PROXY_AUTH_ADD: "true"
   server:
-    image: ghcr.io/cheviiot/nivora-ochag@sha256:36940847dbebad71f50d513764d4e5b22057a39363f124d95d9b2833b5ff14b9
+    image: ghcr.io/cheviiot/nivora-ochag@sha256:b2a687cbc3b269eb289a2a2e9e0ad5b87e7d6306de0588b740cb3a3696d4e0d6
     restart: on-failure
     user: "1000:1000"
     init: true
