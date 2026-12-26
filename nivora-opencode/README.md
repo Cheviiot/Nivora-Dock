@@ -49,6 +49,6 @@ Umbrel подключает папку `data/home` из данных прило�
 
 ## Что проверено
 
-[Сборка для AMD64 и ARM64](https://github.com/Cheviiot/Nivora-Dock/actions/runs/49980486210) прошла тесты мастера, правил, входа и выхода в Chromium, хранения состояния узла и одноразового сопряжения с локальным сервером OpenCode. Сопряжение проверялось запросами к API. Установка и обновление на физической Umbrel, выпуск сертификата и соединение с удалённым Desktop через реальную сеть Tailscale пока не подтверждены.
+На сервере Umbrel подтверждена работа пакета 2.5.1-3. Сборочный стенд проверяет мастер, правила, вход и выход в Chromium, хранение состояния узла и одноразовое сопряжение по API. Подключение удалённого Desktop через реальную сеть Tailscale и выпуск сертификата требуют отдельной проверки.
 
 [Сборка из исходников](../.build/opencode/README.md) · [OpenCode — MIT](https://github.com/anomalyco/opencode/blob/v2.5.1/LICENSE) · [Tailscale — BSD-3-Clause](https://github.com/tailscale/tailscale/blob/v1.106.6/LICENSE)

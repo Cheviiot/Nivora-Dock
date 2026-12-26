@@ -44,6 +44,18 @@ class CatalogTest(unittest.TestCase):
     def test_image(self):
         self.reject(self.compose, "@sha256:", ":latest-", "digest")
 
+    def test_direct_port_collision(self):
+        port = read(self.manifest)["port"]
+        self.reject(self.root / "nivora-ubuntu/docker-compose.yml", "14389:3389",
+                    f"{port}:3389", "published TCP port")
+
+    def test_template_drift(self):
+        target = self.root / ".build/opencode/package"
+        target.mkdir(parents=True)
+        shutil.copy(self.manifest, target / "umbrel-app.yml.in")
+        shutil.copy(self.compose, target / "docker-compose.yml.in")
+        self.reject(self.compose, "APP_PORT: 4096", "APP_PORT: 4097", "Compose differs")
+
     def test_extra_package(self):
         (self.root / "nivora-extra").mkdir()
         with self.assertRaisesRegex(ValueError, "catalog cards"):

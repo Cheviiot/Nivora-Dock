@@ -74,6 +74,30 @@ def check(root, compose=False):
                     data = folder / source.split("/", 1)[1]
                     require(data.is_dir() and data.resolve().is_relative_to(folder.resolve()),
                             f"{app}: missing or invalid mount {source}")
+            for binding in services[service].get("ports", []):
+                if isinstance(binding, dict):
+                    published = binding.get("published")
+                    protocol = binding.get("protocol", "tcp")
+                else:
+                    address, _, protocol = str(binding).partition("/")
+                    parts = address.split(":")
+                    published = parts[-2] if len(parts) > 1 else None
+                if published is not None and protocol in ("", "tcp"):
+                    host_port = int(published)
+                    require(0 < host_port < 65536 and host_port not in ports,
+                            f"{app}: published TCP port {host_port} collides with {ports.get(host_port)}")
+                    ports[host_port] = app
+        # A newer candidate may be under test while the previous version is live.
+        templates = root / ".build" / app.removeprefix(prefix) / "package"
+        template = templates / "umbrel-app.yml.in"
+        if template.exists() and read(template)["version"] == version:
+            require(template.read_bytes() == (folder / "umbrel-app.yml").read_bytes(),
+                    f"{app}: manifest differs from released template")
+            expected = (templates / "docker-compose.yml.in").read_text()
+            digests = set(re.findall(r"ghcr[.]io/cheviiot/" + re.escape(app) + r"@(sha256:[a-f0-9]{64})",
+                                      path.read_text()))
+            require(len(digests) == 1 and expected.replace("sha256:IMAGE_DIGEST", digests.pop()) == path.read_text(),
+                    f"{app}: Compose differs from released template")
         if compose:
             with tempfile.TemporaryDirectory() as tmp:
                 override = Path(tmp) / "proxy.yml"
