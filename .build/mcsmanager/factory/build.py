@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import json
 import struct
+import shutil
+import subprocess
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -129,6 +131,31 @@ def server_list(host):
             + bytes([8]) + string("ip") + string(host) + bytes([0, 0]))
 
 
+def bundle(server, cache, mods):
+    # The build cache is separate from the live instance. Never package player data.
+    cache.mkdir(parents=True, exist_ok=True)
+    with ZipFile(server) as z:
+        for name in ("eula.txt", "release.json", "start.cjs"):
+            z.extract(name, cache)
+    subprocess.run(["node", "start.cjs", "--prepare-only"], cwd=cache, check=True)
+    target = server.with_name("Foundry-ready.zip")
+    tmp = target.with_suffix(".part")
+    shutil.copyfile(server, tmp)
+    try:
+        with ZipFile(tmp, "a") as z:
+            for path in sorted((cache/"libraries").rglob("*")):
+                if path.is_file():
+                    z.write(path, path.relative_to(cache))
+            for mod in mods:
+                base = "automodpack/host-modpack/main/" if mod["side"] == "client" else ""
+                name = base + "mods/" + mod["file"]
+                z.write(cache/name, name)
+            z.writestr(".installed-"+VERSION, "")
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def build(jars, out, accepted, host, offline):
     mods = [m for m in MODS if offline or m["name"] != "simple-login"]
     out.mkdir(parents=True, exist_ok=True)
@@ -166,6 +193,8 @@ motd=\u00a76\u00a7lNIVORA  \u00a7fFOUNDRY  \u00a78/  \u00a771.21.1\n\u00a73Creat
         z.writestr("automodpack/automodpack-server.json", encode(config))
         for name, content in datapack(jars):
             z.writestr("world/datapacks/foundry/"+name, content)
+    if accepted:
+        bundle(out/"Foundry-server.zip", jars.parent/("runtime-"+VERSION), mods)
     bootstrap = dict(path="mods/"+auto["file"], hashes=auto["hashes"], downloads=[auto["url"]],
                      fileSize=auto["size"], env=dict(client="required", server="unsupported"))
     index = dict(formatVersion=1, game="minecraft", versionId="1.0.0", name=NAME,

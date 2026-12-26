@@ -4,7 +4,9 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
-from build import MODS, build
+from unittest.mock import patch
+
+from build import MODS, VERSION, build, bundle
 
 jars, output = map(Path, sys.argv[1:])
 assert len({m["file"] for m in MODS}) == len(MODS)
@@ -39,3 +41,26 @@ for offline in (False, True):
         files = json.loads(client.read("modrinth.index.json"))["files"]
         assert len(files) == 1 and files[0]["path"].startswith("mods/automodpack-")
 print("Foundry preset checks passed")
+
+# Test the private bundle layout without accepting any license or running the game.
+
+cache = output/"fixture"
+(cache/"libraries").mkdir(parents=True, exist_ok=True)
+(cache/"libraries/test.jar").write_bytes(b"test")
+(cache/"passwords.db").write_bytes(b"private")
+samples = []
+for side in ("both", "server", "client"):
+    prefix = "automodpack/host-modpack/main/" if side == "client" else ""
+    file = cache / prefix / "mods" / (side+".jar")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(b"test")
+    samples.append(dict(side=side, file=file.name))
+with patch("build.subprocess.run") as prepare:
+    bundle(root/"Foundry-server.zip", cache, samples)
+    prepare.assert_called_once_with(["node", "start.cjs", "--prepare-only"], cwd=cache, check=True)
+with ZipFile(root/"Foundry-ready.zip") as ready:
+    assert set(ready.namelist()) - set(server.namelist()) == {
+        "libraries/test.jar", ".installed-"+VERSION, "mods/both.jar", "mods/server.jar",
+        "automodpack/host-modpack/main/mods/client.jar",
+    }
+print("Foundry private bundle checks passed")
