@@ -1,0 +1,127 @@
+name: Ochag
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.build/ochag/**'
+      - '.github/workflows/ochag.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/cheviiot/nivora-ochag
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: python3 .build/ochag/test_package.py
+      - run: python3 -m py_compile .build/ochag/package.py .build/ochag/smoke.py
+      - name: Validate Umbrel Compose configuration
+        run: |
+          python3 .build/ochag/package.py "sha256:$(printf '%064d' 0)" stage
+          cd stage/nivora-ochag
+          printf 'services:\n  app_proxy:\n    image: test-proxy\n' > proxy.yml
+          APP_DATA_DIR="$PWD" docker compose -f docker-compose.yml -f proxy.yml config -q
+  image:
+    needs: verify
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build native image
+        run: |
+          docker build --provenance=false --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" -t ochag-dev .build/ochag
+          test "$(docker inspect -f '{{.Architecture}}' ochag-dev)" = "$ARCH"
+      - name: Test clean database, MCP, embeddings and restart persistence
+        run: |
+          set -eu
+          export DATA_DIR="$(mktemp -d)"
+          export TOKEN_FILE="$(mktemp)"
+          sudo chown 1000:1000 "$DATA_DIR"
+          chmod 600 "$TOKEN_FILE"
+          trap 'docker rm -f ochag-smoke >/dev/null 2>&1 || true; sudo rm -rf "$DATA_DIR"; rm -f "$TOKEN_FILE"' EXIT
+          docker run -d --name ochag-smoke --cpus 2 --memory 3g \
+            -p 127.0.0.1:14102:8080 -v "$DATA_DIR:/data" ochag-dev
+          timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14102/api/health >/dev/null; do sleep 2; done'
+          python3 .build/ochag/smoke.py --base http://127.0.0.1:14102 \
+            --data-dir "$DATA_DIR" --token-file "$TOKEN_FILE"
+          docker rm -f ochag-smoke
+          docker run -d --name ochag-smoke --cpus 2 --memory 3g \
+            -p 127.0.0.1:14102:8080 -v "$DATA_DIR:/data" ochag-dev
+          timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14102/api/health >/dev/null; do sleep 2; done'
+          python3 .build/ochag/smoke.py --base http://127.0.0.1:14102 \
+            --data-dir "$DATA_DIR" --token-file "$TOKEN_FILE"
+      - name: Push tested image
+        if: github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$ARCH"
+          docker tag ochag-dev "$tag"
+          docker push "$tag"
+          docker inspect -f '{{index .RepoDigests 0}}' "$tag" > "$ARCH.txt"
+          grep -Ex "ghcr[.]io/cheviiot/nivora-ochag@sha256:[0-9a-f]{64}" "$ARCH.txt"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ matrix.arch }}.txt
+          overwrite: true
+  candidate:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: digest-*
+          merge-multiple: true
+      - name: Assemble and verify both platforms
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:rc-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker buildx imagetools create -t "$tag" "$(cat amd64.txt)" "$(cat arm64.txt)"
+          docker buildx imagetools inspect "$tag" --raw > index.json
+          jq -e '[.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"]' index.json
+          digest=$(docker buildx imagetools inspect "$tag" --format "{{json .Manifest}}" | jq -er .digest)
+          docker buildx imagetools inspect "$IMAGE@$digest"
+          python3 .build/ochag/package.py "$digest" stage
+          cd stage/nivora-ochag
+          printf 'services:\n  app_proxy:\n    image: test-proxy\n' > proxy.yml
+          APP_DATA_DIR="$PWD" docker compose -f docker-compose.yml -f proxy.yml config -q
+          rm proxy.yml
+          if docker --config "$(mktemp -d)" buildx imagetools inspect "$IMAGE@$digest" >/dev/null; then
+            echo "Anonymous registry access verified." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Anonymous access failed. Check GHCR visibility before publishing to Umbrel."
+            echo "Blocked for store release: anonymous pull requires verification." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'Ochag candidate: `%s`\n' "$IMAGE@$digest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: nivora-ochag-candidate
+          path: stage/
+          include-hidden-files: true
+          overwrite: true

@@ -1,0 +1,24 @@
+[package]
+name = "ochag-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "CLI setup and admin tools for Ochag"
+
+[dependencies]
+ochag-core = { path = "../ochag-core" }
+ochag-store = { path = "../ochag-store" }
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+time = { version = "0.3", features = ["formatting"] }
+
+[[bin]]
+name = "ochag"
+path = "src/bin/ochag.rs"
+
+[[bin]]
+name = "ochag-admin"
+path = "src/bin/ochag-admin.rs"

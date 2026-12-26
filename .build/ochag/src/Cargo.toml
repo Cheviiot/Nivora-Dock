@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ochag-core",
+    "crates/ochag-store",
+    "crates/ochag-embed",
+    "crates/ochag-server",
+    "crates/ochag-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.85"
