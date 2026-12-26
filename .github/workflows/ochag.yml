@@ -57,15 +57,19 @@ jobs:
           chmod 600 "$TOKEN_FILE"
           trap 'docker rm -f ochag-smoke >/dev/null 2>&1 || true; sudo rm -rf "$DATA_DIR"; rm -f "$TOKEN_FILE"' EXIT
           docker run -d --name ochag-smoke --cpus 2 --memory 3g \
-            -p 127.0.0.1:14102:8080 -v "$DATA_DIR:/data" ochag-dev
+            -p 127.0.0.1:14102:8080 -p 127.0.0.1:14103:8081 \
+            -e OCHAG_WEB_PORT=8081 -v "$DATA_DIR:/data" ochag-dev
           timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14102/api/health >/dev/null; do sleep 2; done'
           python3 .build/ochag/smoke.py --base http://127.0.0.1:14102 \
+            --web-base http://127.0.0.1:14103 \
             --data-dir "$DATA_DIR" --token-file "$TOKEN_FILE"
           docker rm -f ochag-smoke
           docker run -d --name ochag-smoke --cpus 2 --memory 3g \
-            -p 127.0.0.1:14102:8080 -v "$DATA_DIR:/data" ochag-dev
-          timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14102/api/health >/dev/null; do sleep 2; done'
+            -p 127.0.0.1:14102:8080 -p 127.0.0.1:14103:8081 \
+            -e OCHAG_WEB_PORT=8081 -v "$DATA_DIR:/data" ochag-dev
+          timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14103/api/health >/dev/null; do sleep 2; done'
           python3 .build/ochag/smoke.py --base http://127.0.0.1:14102 \
+            --web-base http://127.0.0.1:14103 \
             --data-dir "$DATA_DIR" --token-file "$TOKEN_FILE"
       - name: Push tested image
         if: github.ref == 'refs/heads/main'

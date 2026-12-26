@@ -12,8 +12,11 @@ pub mod rest;
 pub mod web;
 
 use axum::Router;
-use axum::extract::{ConnectInfo, FromRequestParts};
+use axum::extract::{ConnectInfo, FromRequestParts, Request, State};
+use axum::http::header::{AUTHORIZATION, HeaderValue};
 use axum::http::request::Parts;
+use axum::middleware::{self, Next};
+use axum::response::Response;
 use axum::routing::{delete, get, patch, post, put};
 use ochag_embed::E5Embedder;
 use ochag_store::Store;
@@ -61,6 +64,8 @@ pub struct AppState {
     pub enroll_attempts: Arc<Mutex<HashMap<IpAddr, Vec<Instant>>>>,
     pub embedder: Option<Arc<E5Embedder>>,
     pub mcp_sessions: Arc<Mutex<HashMap<String, McpClientSession>>>,
+    /// Ephemeral bearer injected only by the trusted web listener (`OCHAG_WEB_PORT`).
+    pub web_token: Option<String>,
 }
 
 impl AppState {
@@ -71,7 +76,18 @@ impl AppState {
             enroll_attempts: Arc::new(Mutex::new(HashMap::new())),
             embedder: None,
             mcp_sessions: Arc::new(Mutex::new(HashMap::new())),
+            web_token: None,
         }
+    }
+
+    /// Enable a separate trusted web listener behind Umbrel app_proxy (already authenticated by Umbrel).
+    pub fn with_web_access(mut self) -> Self {
+        self.web_token = Some(format!(
+            "ochag_web_{}{}",
+            uuid::Uuid::new_v4().simple(),
+            uuid::Uuid::new_v4().simple()
+        ));
+        self
     }
 
     pub fn with_embedder(mut self, embedder: Arc<E5Embedder>) -> Self {
@@ -100,6 +116,25 @@ impl AppState {
 pub struct Identity {
     pub machine: String,
     pub scope: String,
+}
+
+/// Injects the ephemeral web identity on the internal listener used by app_proxy.
+pub async fn inject_web_identity(
+    State(state): State<AppState>,
+    mut request: Request,
+    next: Next,
+) -> Response {
+    if let Some(token) = &state.web_token {
+        if let Ok(value) = HeaderValue::from_str(&format!("Bearer {token}")) {
+            request.headers_mut().insert(AUTHORIZATION, value);
+        }
+    }
+    next.run(request).await
+}
+
+/// Build a router that trusts the internal web listener behind app_proxy.
+pub fn web_router(state: AppState) -> Router {
+    router(state.clone()).layer(middleware::from_fn_with_state(state, inject_web_identity))
 }
 
 pub fn router(state: AppState) -> Router {

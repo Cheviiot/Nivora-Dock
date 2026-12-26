@@ -129,6 +129,16 @@ pub fn authenticate(state: &AppState, headers: &HeaderMap) -> Result<Option<Iden
     if token.is_empty() {
         return Err(ApiError::Unauthorized("пустой токен".into()));
     }
+    if state
+        .web_token
+        .as_deref()
+        .is_some_and(|web_token| token == web_token)
+    {
+        return Ok(Some(Identity {
+            machine: "umbrel-web".into(),
+            scope: "admin".into(),
+        }));
+    }
     match state.store.check_token(token)? {
         Some(info) => Ok(Some(Identity {
             machine: info.machine,

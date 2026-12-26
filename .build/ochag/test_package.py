@@ -27,7 +27,7 @@ def main():
         manifest = (target / "umbrel-app.yml").read_text()
         assert "id: nivora-ochag" in manifest
         assert "port: 14101" in manifest
-        assert 'version: "0.1.0-2"' in manifest
+        assert 'version: "0.1.0-3"' in manifest
         try:
             render(digest, target)
         except FileExistsError:

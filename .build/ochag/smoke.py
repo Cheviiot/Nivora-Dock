@@ -196,11 +196,19 @@ def phase_two(base, data_dir, token_file):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:14102")
+    parser.add_argument("--web-base", default="")
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--token-file", required=True)
     args = parser.parse_args()
     data_dir = Path(args.data_dir)
     token_file = Path(args.token_file)
+    if args.web_base:
+        status, _ = request(args.base, "/api/me")
+        assert status == 401, "Public listener must require a bearer token"
+        status, me = request(args.web_base, "/api/me")
+        assert status == 200 and me.get("machine") == "umbrel-web" and me.get("scope") == "admin", me
+        status, _ = request(args.web_base, "/api/stats")
+        assert status == 200
     if token_file.exists() and token_file.read_text().strip():
         phase_two(args.base, data_dir, token_file)
         print("Ochag persistence check passed")

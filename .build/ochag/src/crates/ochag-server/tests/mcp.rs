@@ -2566,6 +2566,50 @@ async fn mcp_project_management_and_eras_tools() {
 }
 
 #[tokio::test]
+async fn trusted_web_listener_authenticates_as_admin_without_token() {
+    let (_, state, dir) = new_app();
+    let state = state.with_web_access();
+    let public = router(state.clone());
+    let web = ochag_server::web_router(state.clone());
+    let (status, _) = send(
+        &public,
+        Method::GET,
+        "/api/me",
+        None,
+        None,
+        "100.104.216.12",
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, me) = send(&web, Method::GET, "/api/me", None, None, "100.104.216.12").await;
+    assert_eq!(status, StatusCode::OK, "{me}");
+    assert_eq!(me["machine"], "umbrel-web");
+    assert_eq!(me["scope"], "admin");
+    let (_, stats) = send(
+        &web,
+        Method::GET,
+        "/api/stats",
+        None,
+        None,
+        "100.104.216.12",
+    )
+    .await;
+    assert_eq!(stats["total"], 0);
+    let (status, created) = send(
+        &web,
+        Method::POST,
+        "/api/tokens",
+        None,
+        Some(json!({"machine": "web-created", "scope": "agent"})),
+        "100.104.216.12",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    assert!(created["token"].as_str().unwrap().starts_with("ochag_"));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test]
 async fn forgejo_config_is_saved_by_admin_and_protected() {
     let (app, state, dir) = new_app();
     let agent = enroll_ok(&app, "icebook").await;

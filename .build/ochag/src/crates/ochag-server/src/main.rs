@@ -76,11 +76,29 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         AppState::new(store, data_dir)
     };
 
+    let web_port = env::var("OCHAG_WEB_PORT")
+        .ok()
+        .and_then(|value| value.trim().parse::<u16>().ok())
+        .filter(|port| *port > 0);
+    let mut state = state;
+    if web_port.is_some() {
+        state = state.with_web_access();
+    }
     if state.semantic() {
         spawn_embedding_worker(state.clone());
     }
     spawn_backup_worker(state.clone());
 
+    if let Some(port) = web_port {
+        let web_listener = TcpListener::bind(("0.0.0.0", port)).await?;
+        eprintln!("Очаг: доверенный веб-доступ слушает 0.0.0.0:{port}");
+        let web_app = ochag_server::web_router(state.clone());
+        tokio::spawn(async move {
+            if let Err(error) = axum::serve(web_listener, web_app.into_make_service()).await {
+                eprintln!("Очаг: веб-доступ остановлен: {error}");
+            }
+        });
+    }
     let app = router(state);
     let listener = TcpListener::bind(&bind).await?;
     eprintln!("Очаг {VERSION} слушает {bind}");

@@ -45,6 +45,7 @@ const ACTIONS = {
 
 const state = {
   token: localStorage.getItem('ochag-token') || '',
+  autoAuth: false,
   me: null,
   view: 'memory',
   query: '',
@@ -2429,7 +2430,7 @@ function parseHash() {
 let renderToken = 0;
 async function render() {
   const token = ++renderToken;
-  if (!state.token) return;
+  if (!state.token && !state.autoAuth) return;
   parseHash();
   if (state.view !== 'feed') stopEventStream();
   setActiveNav();
@@ -2555,6 +2556,18 @@ async function boot() {
       return;
     }
   }
+  try {
+    const response = await fetch('/api/me');
+    if (response.ok) {
+      state.me = await response.json();
+      state.autoAuth = true;
+      hideGate();
+      setLive('ok', 'Связь с Очагом');
+      await bootWorkspace();
+      $('#logout').hidden = true;
+      return;
+    }
+  } catch { /* обычный вход по токену */ }
   setLive('', 'Нужен токен');
   showGate();
 }
