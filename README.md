@@ -57,7 +57,7 @@ https://github.com/Cheviiot/Nivora-Dock
       <h3><a href="nivora-ochag/README.md"><img src="https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ochag/icon.svg" width="64" height="64" alt=""><br>Очаг</a></h3>
       <p>Общая память, правила и MCP-сервер для ИИ-агентов: строгий стандарт записей, смысловой поиск и веб-центр.</p>
       <!-- package-meta:nivora-ochag -->
-      <p><sub>Версия <code>0.1.0-2</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <p><sub>Версия <code>0.1.0-3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-ochag -->
       <p><a href="docs/installation.md#установка-очага"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-ochag/README.md">О пакете</a> · <a href="https://git.navren.ru/cheviiot/sota">Сайт</a></p>
     </td>

@@ -2,10 +2,10 @@ services:
   app_proxy:
     environment:
       APP_HOST: nivora-ochag_server_1
-      APP_PORT: 8080
+      APP_PORT: 8081
       PROXY_AUTH_ADD: "true"
   server:
-    image: ghcr.io/cheviiot/nivora-ochag@sha256:a16b3b2db12f31f757aa3fdfede70870d0798864a22db1fa9fa174275a93fc8f
+    image: ghcr.io/cheviiot/nivora-ochag@sha256:36940847dbebad71f50d513764d4e5b22057a39363f124d95d9b2833b5ff14b9
     restart: on-failure
     user: "1000:1000"
     init: true
@@ -13,6 +13,7 @@ services:
     environment:
       OCHAG_DATA: /data
       OCHAG_BIND: 0.0.0.0:8080
+      OCHAG_WEB_PORT: "8081"
       OCHAG_MODEL_DIR: /models/multilingual-e5-small
       OCHAG_EMBED_THREADS: "2"
     volumes:
