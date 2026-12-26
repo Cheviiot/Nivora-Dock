@@ -30,7 +30,7 @@ pub enum ForgejoError {
 impl ForgejoError {
     pub fn message(&self) -> String {
         match self {
-            ForgejoError::InvalidConfiguration => "Некорректные настройки Forgejo в Сотах".into(),
+            ForgejoError::InvalidConfiguration => "Некорректные настройки Forgejo в Очаге".into(),
             ForgejoError::Missing => "Forgejo пока не подключён в Очаге".into(),
             ForgejoError::Http(message) => message.clone(),
             ForgejoError::HttpStatus(code, detail) if detail.is_empty() => {
@@ -163,15 +163,7 @@ pub fn api_base(config: &ForgejoConfig) -> String {
     config.url.clone()
 }
 
-pub fn load(data_dir: &Path) -> Result<Option<ForgejoConfig>, ForgejoError> {
-    let path = data_dir.join("forgejo.json");
-    let raw = match std::fs::read_to_string(path) {
-        Ok(raw) => raw,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(_) => return Err(ForgejoError::InvalidConfiguration),
-    };
-    let value: Value =
-        serde_json::from_str(&raw).map_err(|_| ForgejoError::InvalidConfiguration)?;
+fn parse_config(value: &Value) -> Result<ForgejoConfig, ForgejoError> {
     let data = value
         .as_object()
         .ok_or(ForgejoError::InvalidConfiguration)?;
@@ -191,7 +183,7 @@ pub fn load(data_dir: &Path) -> Result<Option<ForgejoConfig>, ForgejoError> {
     } else {
         return Err(ForgejoError::InvalidConfiguration);
     };
-    Ok(Some(ForgejoConfig {
+    Ok(ForgejoConfig {
         url: url.trim_end_matches('/').to_owned(),
         api_url,
         username,
@@ -205,7 +197,57 @@ pub fn load(data_dir: &Path) -> Result<Option<ForgejoConfig>, ForgejoError> {
             user_name
         },
         user_email,
-    }))
+    })
+}
+
+pub fn load(data_dir: &Path) -> Result<Option<ForgejoConfig>, ForgejoError> {
+    let path = data_dir.join("forgejo.json");
+    let raw = match std::fs::read_to_string(path) {
+        Ok(raw) => raw,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => return Err(ForgejoError::InvalidConfiguration),
+    };
+    let value: Value =
+        serde_json::from_str(&raw).map_err(|_| ForgejoError::InvalidConfiguration)?;
+    Ok(Some(parse_config(&value)?))
+}
+
+/// Atomically save Forgejo settings into `<data>/forgejo.json` with mode 0600.
+pub fn save(data_dir: &Path, value: &Value) -> Result<ForgejoConfig, ForgejoError> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let config = parse_config(value)?;
+    let mut payload = serde_json::Map::new();
+    payload.insert("url".into(), json!(config.url));
+    if let Some(api_url) = &config.api_url {
+        payload.insert("api_url".into(), json!(api_url));
+    }
+    payload.insert("username".into(), json!(config.username));
+    payload.insert("password".into(), json!(config.password));
+    payload.insert("user_name".into(), json!(config.user_name));
+    payload.insert("user_email".into(), json!(config.user_email));
+    let text = serde_json::to_string_pretty(&Value::Object(payload))
+        .map_err(|_| ForgejoError::InvalidConfiguration)?;
+    std::fs::create_dir_all(data_dir).map_err(|error| {
+        ForgejoError::Http(format!("не удалось создать каталог данных: {error}"))
+    })?;
+    let tmp = data_dir.join(".forgejo.json.tmp");
+    let path = data_dir.join("forgejo.json");
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true).mode(0o600);
+    let mut file = options.open(&tmp).map_err(|error| {
+        ForgejoError::Http(format!("не удалось записать настройки Forgejo: {error}"))
+    })?;
+    file.write_all(text.as_bytes())
+        .and_then(|_| file.sync_all())
+        .map_err(|error| {
+            ForgejoError::Http(format!("не удалось записать настройки Forgejo: {error}"))
+        })?;
+    std::fs::rename(&tmp, &path).map_err(|error| {
+        let _ = std::fs::remove_file(&tmp);
+        ForgejoError::Http(format!("не удалось сохранить настройки Forgejo: {error}"))
+    })?;
+    Ok(config)
 }
 
 pub fn public_settings(config: Option<&ForgejoConfig>) -> Value {

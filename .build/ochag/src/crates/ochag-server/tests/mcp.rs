@@ -2566,6 +2566,89 @@ async fn mcp_project_management_and_eras_tools() {
 }
 
 #[tokio::test]
+async fn forgejo_config_is_saved_by_admin_and_protected() {
+    let (app, state, dir) = new_app();
+    let agent = enroll_ok(&app, "icebook").await;
+    let (_, admin) = state
+        .store
+        .create_token("adminbox", "admin", Some("test"))
+        .unwrap();
+    let payload = json!({
+        "url": "https://git.example.test",
+        "api_url": "http://forgejo_server_1:3000",
+        "username": "owner",
+        "password": "secret-token-value",
+        "user_name": "Owner",
+        "user_email": "owner@example.test"
+    });
+    let (status, _) = send(
+        &app,
+        Method::PUT,
+        "/api/forgejo",
+        Some(&agent),
+        Some(payload.clone()),
+        "127.0.0.1",
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = send(
+        &app,
+        Method::PUT,
+        "/api/forgejo",
+        Some(&admin),
+        Some(json!({"url": "http://insecure.test", "username": "u", "password": "p"})),
+        "127.0.0.1",
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, saved) = send(
+        &app,
+        Method::PUT,
+        "/api/forgejo",
+        Some(&admin),
+        Some(payload),
+        "127.0.0.1",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(saved["configured"], true);
+    assert_eq!(saved["username"], "owner");
+    assert!(saved.get("password").is_none());
+    let (status, creds) = send(
+        &app,
+        Method::GET,
+        "/api/forgejo/credentials",
+        Some(&admin),
+        None,
+        "127.0.0.1",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{creds}");
+    assert_eq!(creds["password"], "secret-token-value");
+    let path = dir.join("forgejo.json");
+    assert!(path.is_file());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+    }
+    let (_, settings) = send(
+        &app,
+        Method::GET,
+        "/api/forgejo",
+        Some(&agent),
+        None,
+        "127.0.0.1",
+    )
+    .await;
+    assert_eq!(settings["configured"], true);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test]
 async fn rest_summary_projects_eras_export_import_and_sse_work() {
     let (app, state, dir) = new_app();
     let token = enroll_ok(&app, "icebook").await;

@@ -146,6 +146,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/apps", put(rest::apps_publish))
         .route("/api/apps/{machine}/{id}/icon", get(rest::app_icon))
         .route("/api/forgejo", get(rest::forgejo_status))
+        .route("/api/forgejo", put(rest::forgejo_save))
         .route("/api/forgejo/credentials", get(rest::forgejo_credentials))
         .route("/api/forgejo/api", post(rest::forgejo_api))
         .route("/api/forgejo/overview", get(rest::forgejo_overview))

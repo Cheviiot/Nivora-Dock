@@ -1778,6 +1778,34 @@ fn forgejo_config(state: &AppState) -> Result<forgejo::ForgejoConfig, ApiError> 
     }
 }
 
+pub async fn forgejo_save(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Result<Json<Value>, ApiError> {
+    let who = require_identity(&state, &headers)?;
+    if who.scope != "admin" {
+        return Err(ApiError::Forbidden(
+            "сохранение настроек Forgejo доступно только токену администратора".into(),
+        ));
+    }
+    let config = forgejo::save(&state.data_dir, &body).map_err(|error| match error {
+        forgejo::ForgejoError::InvalidConfiguration => ApiError::BadRequest(
+            "некорректные настройки Forgejo: нужны https-адрес, username и токен или пароль".into(),
+        ),
+        other => ApiError::Internal(other.message()),
+    })?;
+    let _ = state.store.log_system_event(
+        "forgejo.configured",
+        None,
+        None,
+        &who.machine,
+        None,
+        "настройки Forgejo сохранены",
+    );
+    Ok(Json(forgejo::public_settings(Some(&config))))
+}
+
 pub async fn forgejo_status(
     State(state): State<AppState>,
     headers: HeaderMap,
