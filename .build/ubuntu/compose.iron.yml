@@ -2,6 +2,7 @@
 services:
   desktop:
     image: ${DESKTOP_IMAGE:-ubuntu-dev}
+    hostname: ubuntu
     environment:
       RDP_PASSWORD: ${RDP_PASSWORD:?Set a random test password}
       LANG: ru_RU.UTF-8

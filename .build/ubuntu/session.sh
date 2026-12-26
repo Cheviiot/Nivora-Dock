@@ -13,6 +13,9 @@ if [[ -f "$locale_file" && -r "$locale_file" ]]; then
         en_US.UTF-8) export LANG=en_US.UTF-8 ;;
     esac
 fi
+if [[ ! -e "$XDG_CONFIG_HOME/user-dirs.dirs" ]] && command -v xdg-user-dirs-update >/dev/null; then
+    xdg-user-dirs-update || true
+fi
 tls="$XDG_DATA_HOME/gnome-remote-desktop"
 python3 /usr/local/bin/rdp_tls.py "$tls"
 grdctl --headless rdp set-tls-key "$tls/tls.key"
@@ -26,6 +29,13 @@ if [[ ! -e "$tls/.desktop-defaults" ]]; then
     gsettings set org.gnome.desktop.background picture-uri 'file:///usr/share/backgrounds/gnome/adwaita-l.jxl'
     gsettings set org.gnome.desktop.background picture-uri-dark 'file:///usr/share/backgrounds/gnome/adwaita-d.jxl'
     touch "$tls/.desktop-defaults"
+fi
+if [[ ! -e "$tls/.desktop-defaults-2" ]]; then
+    gsettings set org.gnome.shell favorite-apps "['org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Epiphany.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Loupe.desktop', 'org.gnome.SystemMonitor.desktop', 'org.altlinux.Tuner.desktop']"
+    gsettings set org.gnome.desktop.session idle-delay uint32 0 || true
+    gsettings set org.gnome.desktop.screensaver lock-enabled false || true
+    gsettings set org.gnome.shell start-in-overview false || true
+    touch "$tls/.desktop-defaults-2"
 fi
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless enable true
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless negotiate-port false

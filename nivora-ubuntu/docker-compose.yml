@@ -9,6 +9,7 @@ services:
       - web
   desktop:
     image: ghcr.io/cheviiot/nivora-ubuntu@sha256:3cfee0ba71366793c432722938ef4d73995eeb69d714ab0016343ce407bf635a
+    hostname: ubuntu
     restart: on-failure
     shm_size: 512mb
     environment:

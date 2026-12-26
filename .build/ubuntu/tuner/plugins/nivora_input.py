@@ -13,7 +13,14 @@ class Input(Tuner.Addin):
         repeat = switch(keyboard, "Автоповтор", schema, "repeat")
         delay = choice(keyboard, "Задержка повтора", schema, "delay",
                        {f"{ms} мс": ms for ms in (200, 300, 400, 500, 750, 1000)})
-        repeat.bind_property("active", delay, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+        interval = choice(keyboard, "Частота повтора", schema, "repeat-interval",
+                          {f"{ms} мс": ms for ms in (20, 30, 40, 60, 80, 100)})
+        if repeat is not None:
+            if delay is not None:
+                repeat.bind_property("active", delay, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+            if interval is not None:
+                repeat.bind_property("active", interval, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+
         mouse = group(content, "Мышь")
         schema = "org.gnome.desktop.peripherals.mouse"
         switch(mouse, "Основная кнопка справа", schema, "left-handed")

@@ -1,0 +1,6 @@
+[Plugin]
+Module=nivora_about
+Loader=python
+Name=О системе
+Version=1.0
+Authors=Nivora Dock

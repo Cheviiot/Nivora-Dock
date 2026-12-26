@@ -1,0 +1,4 @@
+#!/bin/sh
+# Tuner replaces GNOME Control Center. Shell and desktop requests pass a panel
+# name; open Tuner itself as it has no panel CLI arguments.
+exec /usr/bin/tuner
