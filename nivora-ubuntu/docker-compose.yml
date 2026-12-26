@@ -8,7 +8,7 @@ services:
       - default
       - web
   desktop:
-    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:20c9e5fcf374cca4cae6f05d40e370cea4d1fcfea6088f680684040f04de0e66
+    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:3cfee0ba71366793c432722938ef4d73995eeb69d714ab0016343ce407bf635a
     restart: on-failure
     shm_size: 512mb
     environment:
@@ -22,7 +22,7 @@ services:
       - default
       - rdp
   gateway-init:
-    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:20c9e5fcf374cca4cae6f05d40e370cea4d1fcfea6088f680684040f04de0e66
+    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:3cfee0ba71366793c432722938ef4d73995eeb69d714ab0016343ce407bf635a
     entrypoint: ["/usr/bin/python3", "/usr/local/bin/gateway-init.py"]
     network_mode: none
     environment:
@@ -43,7 +43,7 @@ services:
     networks:
       - rdp
   front:
-    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:20c9e5fcf374cca4cae6f05d40e370cea4d1fcfea6088f680684040f04de0e66
+    image: ghcr.io/cheviiot/nivora-ubuntu@sha256:3cfee0ba71366793c432722938ef4d73995eeb69d714ab0016343ce407bf635a
     restart: on-failure
     entrypoint: ["/usr/local/bin/desktop-gateway"]
     user: "1000:1000"

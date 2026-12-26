@@ -61,7 +61,7 @@ https://github.com/Cheviiot/Nivora-Dock
       <h3><a href="nivora-ubuntu/README.md"><img src="nivora-ubuntu/icon.svg" width="64" height="64" alt=""><br>Ubuntu</a></h3>
       <p>Полноценный Linux с GNOME. Работа в браузере и через нативный RDP.</p>
       <!-- package-meta:nivora-ubuntu -->
-      <p><sub>Версия <code>26.10-3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <p><sub>Версия <code>26.10-4</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-ubuntu -->
       <p><a href="nivora-ubuntu/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-ubuntu/README.md">О пакете</a> · <a href="https://ubuntu.com/desktop">Сайт</a></p>
     </td>
