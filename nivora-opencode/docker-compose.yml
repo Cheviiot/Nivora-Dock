@@ -5,7 +5,7 @@ services:
       APP_PORT: 4096
       PROXY_AUTH_ADD: "false"
   app:
-    image: ghcr.io/cheviiot/nivora-opencode@sha256:fa908449e837bacd2898057ef044135b7b3761cf46cdf05191104cc76aef837e
+    image: ghcr.io/cheviiot/nivora-opencode@sha256:0dfde50719be83729323edb6fcaf7ab3a4adb2fc520b8a00dc91e4c6b9151633
     restart: on-failure
     user: "1000:1000"
     shm_size: 512mb

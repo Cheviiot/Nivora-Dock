@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-opencode
 name: OpenCode
 icon: https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg
-version: "2.5.1-3"
+version: "2.6.7-1"
 category: ai
 tagline: ИИ-агент для работы с кодом
 description: >-
@@ -35,7 +35,4 @@ defaultPassword: ""
 deterministicPassword: true
 submitter: Cheviiot
 releaseNotes: >-
-  Теперь для входа в браузере используется пароль сервера OpenCode. После обновления введите пароль, который вы задали в мастере. Перед обновлением убедитесь, что помните его. Сброс через интерфейс пока недоступен.
-
-
-  Встроенный Tailscale позволяет подключить настольный клиент по QR-коду или одноразовой ссылке. Откройте «Настройки» на экране входа и включите удалённый доступ. По умолчанию он выключен.
+  Обновили OpenCode до 2.6.7. Для входа используйте сохранённый пароль сервера.

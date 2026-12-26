@@ -37,7 +37,7 @@ https://github.com/Cheviiot/Nivora-Dock
       <h3><a href="nivora-opencode/README.md"><img src="https://getumbrel.github.io/umbrel-apps-gallery/opencode/icon.svg" width="64" height="64" alt=""><br>OpenCode</a></h3>
       <p>ИИ-агент для разработки в браузере и настольном клиенте. Встроенный Tailscale для удалённого доступа.</p>
       <!-- package-meta:nivora-opencode -->
-      <p><sub>Версия <code>2.5.1-3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <p><sub>Версия <code>2.6.7-1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-opencode -->
       <p><a href="docs/installation.md#установка-opencode"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-opencode/README.md">О пакете</a> · <a href="https://opencode.ai/">Сайт</a></p>
     </td>
