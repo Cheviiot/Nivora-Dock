@@ -7,12 +7,7 @@ export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
 export GSETTINGS_BACKEND=dconf
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}" XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 tls="$XDG_DATA_HOME/gnome-remote-desktop"
-mkdir -p "$tls"
-if [[ ! -s "$tls/tls.key" && ! -s "$tls/tls.crt" ]]; then
-    openssl req -x509 -newkey rsa:3072 -nodes -days 365 -subj '/CN=gnome-desktop' \
-        -keyout "$tls/tls.key" -out "$tls/tls.crt" >/dev/null 2>&1
-fi
-test -s "$tls/tls.key" && test -s "$tls/tls.crt"
+python3 /usr/local/bin/rdp_tls.py "$tls"
 grdctl --headless rdp set-tls-key "$tls/tls.key"
 grdctl --headless rdp set-tls-cert "$tls/tls.crt"
 # Keep GNOME and the web gateway on the same Umbrel credential after restores.
@@ -45,5 +40,5 @@ for daemon in keyboard media-keys sound color xsettings; do
 done
 /usr/libexec/gnome-remote-desktop-daemon --headless --rdp-port 3389 &
 rdp=$!
-wait -n "$shell" "$rdp" "$pw"
+wait -n "$shell" "$rdp" "$pw" "$wp" "$pulse"
 exit 1

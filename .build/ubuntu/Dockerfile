@@ -42,12 +42,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && locale-gen en_US.UTF-8 ru_RU.UTF-8 \
     && if getent passwd 1000 >/dev/null; then usermod -l desktop -d /home/desktop -m "$(getent passwd 1000 | cut -d: -f1)"; else useradd -m -u 1000 -s /bin/bash desktop; fi
+# Only mask panels without GNOME static visibility callbacks. Keep original
+# desktop files intact so a system package update cannot undo this override.
+RUN mkdir -p /usr/local/share/applications && \
+    for panel in network bluetooth power printers color; do \
+      printf '[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\nExec=false\n' \
+        > "/usr/local/share/applications/gnome-$panel-panel.desktop" || exit 1; \
+    done
 COPY --from=rdp-build /out/ /tmp/rdp/
 RUN dpkg -i /tmp/rdp/*.deb && rm -rf /tmp/rdp \
     && printf '%s\n' 'desktop ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/desktop \
     && chmod 0440 /etc/sudoers.d/desktop && visudo -cf /etc/sudoers.d/desktop
 ENV LANG=en_US.UTF-8 GRD_CONTAINER_DISABLE_CLIPBOARD=1
 COPY --chmod=755 start.sh /usr/local/bin/desktop-start
+COPY rdp_tls.py /usr/local/bin/rdp_tls.py
 COPY --chmod=755 session.sh /usr/local/bin/desktop-session
 COPY --chmod=755 gateway-init.py /usr/local/bin/gateway-init.py
 COPY --from=web-build /out/ /usr/local/share/ubuntu-web/

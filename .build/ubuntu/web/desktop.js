@@ -3,7 +3,33 @@ import {Backend, init, credentialsCallback, displayControl} from '/vendor/iron-r
 const $ = id => document.getElementById(id);
 const desktop=$('desktop'), status=$('status'), message=$('message'), handle=$('handle'), tools=$('tools'), toggle=$('toggle');
 let control, generation=0, connected=false, manual=false, retryTimer, resizeTimer;
-let moduleReady;
+let moduleReady, request, watchdog;
+function size(){
+  // Preserve the viewport ratio at the RDP limits, including portrait screens.
+  const w=Math.max(1,desktop.clientWidth), h=Math.max(1,desktop.clientHeight);
+  const scale=Math.min(Math.max(1,800/w,600/h),3840/w,2160/h);
+  return {width:Math.max(800,Math.round(w*scale/2)*2),height:Math.max(600,Math.round(h*scale/2)*2)};
+}
+function resize(){
+  if(!connected)return;
+  const {width,height}=size();
+  try{control.resize(width,height)}catch{retryLater(generation,0)}
+}
+function downloadProfile(){
+  const lines=[
+    'full address:s:'+location.hostname+':14389','username:s:desktop',
+    'prompt for credentials:i:1','enablecredsspsupport:i:1','authentication level:i:2',
+    'dynamic resolution:i:1','redirectclipboard:i:0','redirectdrives:i:0','redirectprinters:i:0',''
+  ];
+  const text='\ufeff'+lines.join('\r\n');
+  const data=new DataView(new ArrayBuffer(text.length*2));
+  for(let i=0;i<text.length;i++)data.setUint16(i*2,text.charCodeAt(i),true);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/x-rdp'}));
+  a.download='Ubuntu.rdp';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  closeTools();
+}
 const setStatus = (text, loading=true) => {
   message.textContent=text;
   status.hidden=false; handle.hidden=true;
@@ -11,11 +37,12 @@ const setStatus = (text, loading=true) => {
 };
 function closeTools(){tools.hidden=true;toggle.setAttribute('aria-expanded','false')}
 function stop(){
-  generation++; connected=false; clearTimeout(retryTimer); clearTimeout(resizeTimer);
+  generation++; connected=false; clearTimeout(watchdog); request?.abort(); clearTimeout(retryTimer); clearTimeout(resizeTimer);
   try{control?.shutdown()}catch{} control=undefined; desktop.replaceChildren(); closeTools();
 }
 function retryLater(id, attempt){
   if(id!==generation || manual)return;
+  stop();
   if(attempt>=8){setStatus('Не удалось подключиться. Попробуйте снова.',false);return}
   setStatus('Ожидаем запуска Ubuntu…');
   retryTimer=setTimeout(()=>connect(attempt+1),Math.min(12000,2000+attempt*1500));
@@ -23,12 +50,13 @@ function retryLater(id, attempt){
 async function connect(attempt=0){
   manual=false; stop(); const id=generation;
   setStatus(attempt?'Ожидаем запуска Ubuntu…':'Подключаем рабочий стол…');
+  watchdog=setTimeout(()=>retryLater(id,attempt),45000);
   try{
     moduleReady ||= (async()=>{
       await init('warn');
       await import('/vendor/iron-remote-desktop.js');
       await customElements.whenDefined('iron-remote-desktop');
-    })();
+    })().catch(error=>{moduleReady=undefined;throw error});
     await moduleReady;
     if(id!==generation)return;
     const el=document.createElement('iron-remote-desktop');
@@ -38,19 +66,21 @@ async function connect(attempt=0){
       el.addEventListener('ready',e=>{clearTimeout(timer);resolve(e.detail.irgUserInteraction)},{once:true});
     });
     desktop.append(el);
-    control=await ready;
-    if(id!==generation)return;
+    const current=await ready;
+    if(id!==generation){current.shutdown();return}
+    control=current;
+    request=new AbortController();
     control.setEnableClipboard(false);control.setEnableAutoClipboard(false);
-    const response=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json','X-Desktop-Request':'1'},body:'{}',cache:'no-store',credentials:'same-origin'});
+    const response=await fetch('/api/session',{signal:request.signal,method:'POST',headers:{'Content-Type':'application/json','X-Desktop-Request':'1'},body:'{}',cache:'no-store',credentials:'same-origin'});
     if(!response.ok)throw new Error('session unavailable');
     const session=await response.json();
     if(id!==generation)return;
     const url=new URL('/jet/rdp',location.href);url.protocol=location.protocol==='https:'?'wss:':'ws:';
-    const size=()=>({width:Math.max(640,Math.min(3840,Math.round(desktop.clientWidth/2)*2)),height:Math.max(480,Math.min(2160,Math.round(desktop.clientHeight/2)*2))});
     const config=control.configBuilder().withDestination(session.destination).withProxyAddress(url.href).withAuthToken(session.token)
       .withDesktopSize(size()).withExtension(displayControl(true)).withExtension(credentialsCallback(()=>({username:session.username,password:session.password}))).build();
     const info=await control.connect(config);
     if(id!==generation)return;
+    clearTimeout(watchdog);
     control.setVisibility(true);connected=true;status.hidden=true;handle.hidden=false;
     el.focus();
     info.run().then(()=>{if(id===generation){connected=false;retryLater(id,0)}}).catch(()=>retryLater(id,0));
@@ -59,11 +89,20 @@ async function connect(attempt=0){
 toggle.onclick=()=>{tools.hidden=!tools.hidden;toggle.setAttribute('aria-expanded',String(!tools.hidden))};
 desktop.addEventListener('pointerdown',closeTools);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}closeTools()};
-$('fit').onclick=()=>{if(connected)control.resize(Math.max(640,Math.min(3840,desktop.clientWidth)),Math.max(480,Math.min(2160,desktop.clientHeight)));closeTools()};
+$('fit').onclick=()=>{resize();closeTools()};
+$('rdp').onclick=downloadProfile;
 $('super').onclick=()=>{if(connected)control.metaKey();closeTools()};
 $('reconnect').onclick=()=>connect();
 $('disconnect').onclick=()=>{manual=true;stop();setStatus('Сеанс отключён. Приложения продолжают работать.',false)};
 $('retry').onclick=()=>connect();
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(connected)try{control.resize(Math.max(640,Math.min(3840,desktop.clientWidth)),Math.max(480,Math.min(2160,desktop.clientHeight)))}catch{}},250)});
-window.addEventListener('pagehide',()=>stop());
+new ResizeObserver(()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(resize,250);
+}).observe(desktop);
+window.addEventListener('pagehide',stop);
+window.addEventListener('pageshow',e=>{if(e.persisted&&!manual)connect()});
+window.addEventListener('online',()=>{if(!manual&&!connected)connect()});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!tools.hidden){closeTools();toggle.focus()}
+});
 connect();

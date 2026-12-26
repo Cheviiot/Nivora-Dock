@@ -29,6 +29,9 @@ jobs:
       ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Verify certificate recovery
+        working-directory: .build/ubuntu
+        run: python3 -B -m unittest discover -s tests
       - name: Build desktop and restricted proxy
         run: |
           docker build --provenance=false --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
@@ -44,12 +47,20 @@ jobs:
           docker compose -f compose.iron.yml up -d
           timeout 120 bash -c 'until (echo >/dev/tcp/127.0.0.1/13389) 2>/dev/null; do sleep 2; done'
           docker compose -f compose.iron.yml exec -T -u desktop desktop sh -c 'echo persisted > "$HOME/.acceptance"'
+          docker compose -f compose.iron.yml exec -T -u desktop desktop sh -ec '
+            cd "$HOME/.local/share/gnome-remote-desktop"
+            sha256sum tls.key > "$HOME/.key-check"
+            mv tls.crt tls.crt.test'
           # Reuse both volumes with a different credential and verify browser login below.
           export RDP_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$RDP_PASSWORD"
           docker compose -f compose.iron.yml up -d --force-recreate
           timeout 120 bash -c 'until (echo >/dev/tcp/127.0.0.1/13389) 2>/dev/null; do sleep 2; done'
           docker compose -f compose.iron.yml exec -T -u desktop desktop grep -x persisted /home/desktop/.acceptance
+          docker compose -f compose.iron.yml exec -T -u desktop desktop sh -ec '
+            cd "$HOME/.local/share/gnome-remote-desktop"
+            sha256sum -c "$HOME/.key-check"
+            openssl x509 -in tls.crt -checkend 86400 -noout'
           timeout 120 bash -c 'until curl -fsS http://127.0.0.1:14102/ >/dev/null; do sleep 2; done'
           if [ "$ARCH" = amd64 ]; then
             python3 -m venv /tmp/ubuntu-acceptance
@@ -61,7 +72,7 @@ jobs:
         if: matrix.arch == 'amd64'
         with:
           name: ubuntu-browser-test
-          path: .build/ubuntu/ubuntu-smoke.png
+          path: .build/ubuntu/ubuntu-smoke*.png
       - name: Push tested architecture
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
