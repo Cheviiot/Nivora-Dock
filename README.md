@@ -14,7 +14,7 @@
 </p>
 
 <!-- package-count -->
-<p align="center"><strong>4 приложения</strong> &nbsp;·&nbsp; 3 категории</p>
+<p align="center"><strong>5 приложений</strong> &nbsp;·&nbsp; 3 категории</p>
 
 ## Каталог
 
@@ -50,6 +50,18 @@ https://github.com/Cheviiot/Nivora-Dock
       <!-- /package-meta:nivora-mcphub -->
       <p><a href="nivora-mcphub/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-mcphub/README.md">О пакете</a> · <a href="https://www.mcphub.app/">Сайт</a></p>
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <!-- package-card:nivora-ochag -->
+      <h3><a href="nivora-ochag/README.md"><img src="https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ochag/icon.svg" width="64" height="64" alt=""><br>Очаг</a></h3>
+      <p>Общая память, правила и MCP-сервер для ИИ-агентов: строгий стандарт записей, смысловой поиск и веб-центр.</p>
+      <!-- package-meta:nivora-ochag -->
+      <p><sub>Версия <code>0.1.0-1</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <!-- /package-meta:nivora-ochag -->
+      <p><a href="docs/installation.md#установка-очага"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-ochag/README.md">О пакете</a> · <a href="https://git.navren.ru/cheviiot/sota">Сайт</a></p>
+    </td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 ## Утилиты

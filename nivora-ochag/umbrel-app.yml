@@ -1,0 +1,33 @@
+manifestVersion: 1
+id: nivora-ochag
+name: Очаг
+icon: https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ochag/icon.svg
+version: "0.1.0-1"
+category: ai
+tagline: Общая память и MCP для ИИ-агентов
+description: >-
+  Очаг — общая библиотека памяти и рабочее место для ИИ-агентов Codex (ChatGPT), OpenCode и других MCP-клиентов. Одна запись — один точный факт: сервер проверяет стандарт до сохранения, хранит историю ревизий и сворачивает закрытые проекты в итоговый пост архива.
+
+
+  Встроенный поиск сочетает SQLite FTS5 с компактной моделью multilingual-e5-small-int8-256: смысловой поиск работает локально, без внешних LLM и сетевых вызовов. Кроме памяти доступны доска живых сессий, правила для Codex, OpenCode, Claude и Cursor, каталог приложений, проекты с эпохами и глубокая интеграция Forgejo.
+
+
+  Откройте веб-центр через Open, создайте токен машины и подключите агентов к MCP по адресу http://<umbrel>:14102/mcp с заголовком Authorization: Bearer <токен>. Веб-центр доступен через авторизацию Umbrel, прямой порт 14102 — для агентов и API; не публикуйте его в интернет и используйте локальную сеть или Tailscale.
+
+
+  База ochag.db, правила и настройки лежат в томе data и переживают обновления. Сервер сам делает суточные онлайн-копии SQLite с хранением 14 дней. Секреты, пароли и токены не записываются в память; для Forgejo можно добавить /data/forgejo.json с существующим доступом владельца.
+developer: Cheviiot
+website: https://git.navren.ru/cheviiot/sota
+repo: https://github.com/Cheviiot/Nivora-Dock
+support: https://github.com/Cheviiot/Nivora-Dock/issues
+port: 14101
+storage:
+  dataRoot: data
+dependencies: []
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Cheviiot
+releaseNotes: >-
+  Первый выпуск Очага в Nivora Dock: чистая база ochag.db без совместимости со старыми версиями, строгий стандарт памяти, гибридный поиск с локальной моделью e5, MCP Streamable HTTP, доска, правила, проекты с эпохами, Forgejo, веб-центр и суточные копии SQLite.
