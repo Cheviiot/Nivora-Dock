@@ -1,0 +1,6 @@
+[Plugin]
+Module=nivora_system
+Loader=python
+Name=Язык и звук
+Version=1.0
+Authors=Nivora Dock

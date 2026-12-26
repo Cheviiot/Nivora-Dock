@@ -6,6 +6,13 @@ export GDK_BACKEND=wayland WAYLAND_DISPLAY=wayland-0
 export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
 export GSETTINGS_BACKEND=dconf
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}" XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+locale_file="$XDG_CONFIG_HOME/nivora/locale"
+if [[ -f "$locale_file" && -r "$locale_file" ]]; then
+    case "$(<"$locale_file")" in
+        ru_RU.UTF-8) export LANG=ru_RU.UTF-8 ;;
+        en_US.UTF-8) export LANG=en_US.UTF-8 ;;
+    esac
+fi
 tls="$XDG_DATA_HOME/gnome-remote-desktop"
 python3 /usr/local/bin/rdp_tls.py "$tls"
 grdctl --headless rdp set-tls-key "$tls/tls.key"
@@ -22,7 +29,7 @@ if [[ ! -e "$tls/.desktop-defaults" ]]; then
 fi
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless enable true
 gsettings set org.gnome.desktop.remote-desktop.rdp.headless negotiate-port false
-dbus-update-activation-environment XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE WAYLAND_DISPLAY GDK_BACKEND
+dbus-update-activation-environment LANG XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE WAYLAND_DISPLAY GDK_BACKEND
 pipewire &
 pw=$!
 wireplumber &

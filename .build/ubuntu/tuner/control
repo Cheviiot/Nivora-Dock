@@ -4,5 +4,5 @@ Maintainer: Nivora Dock <noreply@github.com>
 Provides: gnome-control-center (= 1:51.0)
 Conflicts: gnome-control-center
 Replaces: gnome-control-center
-Depends: libadwaita-1-0, libgee-0.8-2, libjson-glib-1.0-0, libpeas-2-0, gir1.2-peas-2, gir1.2-adw-1, python3-gi, gsettings-desktop-schemas
+Depends: libadwaita-1-0, libgee-0.8-2, libjson-glib-1.0-0, libpeas-2-0, gir1.2-peas-2, gir1.2-gee-0.8, gir1.2-adw-1, python3-gi, gsettings-desktop-schemas
 Description: Tuner desktop settings and GNOME Shell integration for Nivora Ubuntu
