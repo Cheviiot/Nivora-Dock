@@ -1,0 +1,28 @@
+name: MCSManager
+on:
+  push:
+    branches: [main]
+    paths: ['nivora-mcsmanager/**', '.build/mcsmanager/**', '.github/workflows/mcsmanager.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Test first launch, local daemon and restart
+        run: |
+          export APP_DATA_DIR="$(mktemp -d)"
+          cp -r nivora-mcsmanager/data "$APP_DATA_DIR/"
+          sudo chown -R 1000:1000 "$APP_DATA_DIR/data"
+          compose=(docker compose -f nivora-mcsmanager/docker-compose.yml -f .build/mcsmanager/compose.test.yml)
+          trap '"${compose[@]}" down -v; sudo rm -rf "$APP_DATA_DIR"' EXIT
+          "${compose[@]}" config -q
+          "${compose[@]}" up -d web daemon
+          python3 -B .build/mcsmanager/smoke.py

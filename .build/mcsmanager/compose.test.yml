@@ -1,0 +1,6 @@
+services:
+  app_proxy:
+    image: busybox:1.37
+  web:
+    ports: !override
+      - "127.0.0.1:14100:23333"

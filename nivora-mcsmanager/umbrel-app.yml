@@ -1,0 +1,29 @@
+manifestVersion: 1
+id: nivora-mcsmanager
+name: MCSManager
+icon: https://raw.githubusercontent.com/MCSManager/MCSManager/v10.22.3/frontend/src/assets/logo.png
+version: "10.22.3"
+category: gaming
+tagline: Управление игровыми серверами в браузере
+description: >-
+  Создавайте игровые серверы, управляйте файлами, консолью, расписаниями и доступом пользователей из MCSManager.
+  В комплекте панель, локальный узел и Java 21.
+
+  При первом запуске создайте администратора. Для Minecraft Java доступен порт 25565/TCP, для Bedrock — 19132/UDP. Игровые файлы устанавливаются отдельно. Выбирайте обычный запуск процесса без Docker. Не отключайте авторизацию Umbrel. Запускайте только доверенные серверы и моды.
+developer: MCSManager
+website: https://mcsmanager.com/
+repo: https://github.com/MCSManager/MCSManager
+support: https://github.com/Cheviiot/Nivora-Dock/issues
+port: 14100
+storage:
+  dataRoot: data
+dependencies: []
+gallery:
+  - https://raw.githubusercontent.com/MCSManager/MCSManager/v10.22.3/.github/panel-image.png
+  - https://raw.githubusercontent.com/MCSManager/MCSManager/v10.22.3/.github/panel-instances.png
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Cheviiot
+releaseNotes: >-
+  Первый пакет MCSManager в Nivora Dock. Автоматическое подключение локального узла, постоянное хранение настроек и игровых данных.

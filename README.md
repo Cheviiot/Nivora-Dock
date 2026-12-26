@@ -14,11 +14,11 @@
 </p>
 
 <!-- package-count -->
-<p align="center"><strong>3 приложения</strong> &nbsp;·&nbsp; 2 категории</p>
+<p align="center"><strong>4 приложения</strong> &nbsp;·&nbsp; 3 категории</p>
 
 ## Каталог
 
-[AI и разработка](#ai-и-разработка) · [Утилиты](#утилиты)
+[AI и разработка](#ai-и-разработка) · [Утилиты](#утилиты) · [Игры](#игры)
 
 Адрес для **Community App Stores**
 
@@ -64,6 +64,23 @@ https://github.com/Cheviiot/Nivora-Dock
       <p><sub>Версия <code>26.10-3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-ubuntu -->
       <p><a href="nivora-ubuntu/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-ubuntu/README.md">О пакете</a> · <a href="https://ubuntu.com/desktop">Сайт</a></p>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+## Игры
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <!-- package-card:nivora-mcsmanager -->
+      <h3><a href="nivora-mcsmanager/README.md"><img src="https://raw.githubusercontent.com/MCSManager/MCSManager/v10.22.3/frontend/src/assets/logo.png" width="64" height="64" alt=""><br>MCSManager</a></h3>
+      <p>Игровые серверы с веб-консолью, файловым менеджером и расписаниями.</p>
+      <!-- package-meta:nivora-mcsmanager -->
+      <p><sub>Версия <code>10.22.3</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <!-- /package-meta:nivora-mcsmanager -->
+      <p><a href="nivora-mcsmanager/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-mcsmanager/README.md">О пакете</a> · <a href="https://mcsmanager.com/">Сайт</a></p>
     </td>
     <td width="50%"></td>
   </tr>

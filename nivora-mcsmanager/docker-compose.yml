@@ -1,0 +1,36 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: nivora-mcsmanager_web_1
+      APP_PORT: 23333
+      PROXY_AUTH_ADD: "true"
+  web:
+    image: docker.io/githubyumao/mcsmanager-web:10.22.3@sha256:bfdbe7d18fd93bb00de729265cc8d2393c7d3cf46d8feb0aea713c916f931e24
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    volumes:
+      - ${APP_DATA_DIR}/data/web/data:/opt/mcsmanager/web/data
+      - ${APP_DATA_DIR}/data/web/logs:/opt/mcsmanager/web/logs
+      - ${APP_DATA_DIR}/data/web/upload_files:/opt/mcsmanager/web/public/upload_files
+      - ${APP_DATA_DIR}/data/daemon/data/Config:/opt/mcsmanager/daemon/data/Config:ro
+    # The daemon shares this network namespace. Only game ports are published.
+    ports:
+      - "25565:25565/tcp"
+      - "19132:19132/udp"
+  daemon:
+    image: docker.io/githubyumao/mcsmanager-daemon:10.22.3@sha256:97014eeb16e9884643679285bfe81a3c0c3eb433db11a7ff4643374f4d977993
+    network_mode: service:web
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      HOME: /opt/mcsmanager/daemon/data
+    volumes:
+      - ${APP_DATA_DIR}/data/daemon/data:/opt/mcsmanager/daemon/data
+      - ${APP_DATA_DIR}/data/daemon/logs:/opt/mcsmanager/daemon/logs
