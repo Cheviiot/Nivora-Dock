@@ -66,7 +66,7 @@ jobs:
             python3 -m venv /tmp/ubuntu-acceptance
             /tmp/ubuntu-acceptance/bin/pip install playwright
             /tmp/ubuntu-acceptance/bin/playwright install --with-deps chromium
-            /tmp/ubuntu-acceptance/bin/python smoke.py
+            TEST_TUNER=1 /tmp/ubuntu-acceptance/bin/python smoke.py
           fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: matrix.arch == 'amd64'

@@ -1,0 +1,6 @@
+[Plugin]
+Module=nivora_display
+Loader=python
+Name=Экран и оформление
+Version=1.0
+Authors=Nivora Dock

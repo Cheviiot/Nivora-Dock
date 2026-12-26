@@ -13,7 +13,12 @@ function size(){
 function resize(){
   if(!connected)return;
   const {width,height}=size();
-  try{control.resize(width,height)}catch{retryLater(generation,0)}
+  const current=control;
+  try{
+    current.resize(width,height);
+    // IronRDP writes the remote pixel size during resize. Fit after that DOM update.
+    requestAnimationFrame(()=>{if(current===control&&connected)current.setScale('fit')});
+  }catch{retryLater(generation,0)}
 }
 function downloadProfile(){
   const lines=[

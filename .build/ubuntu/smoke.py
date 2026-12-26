@@ -1,5 +1,6 @@
 """End-to-end test of automatic desktop access and restricted session broker."""
 import os
+import subprocess
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +19,10 @@ with sync_playwright() as playwright:
     assert canvas.evaluate("(c) => c.width > 640 && c.height > 480")
     page.wait_for_timeout(1500)
     page.screenshot(path=os.environ.get("SCREENSHOT", "ubuntu-smoke.png"))
+    if os.environ.get("TEST_TUNER"):
+        with open("tests/check_tuner.py", "rb") as script:
+            subprocess.run(["docker", "compose", "-f", "compose.iron.yml", "exec", "-T",
+                            "-u", "desktop", "desktop", "python3", "-"], stdin=script, check=True)
     for width, height in [(1440, 1000), (360, 800), (800, 360), (1280, 720)]:
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(1000)
@@ -27,6 +32,10 @@ with sync_playwright() as playwright:
             assert box and box["x"] >= 0 and box["x"] + box["width"] <= width
             assert box["y"] >= 0 and box["y"] + box["height"] <= height
         page.screenshot(path=f"ubuntu-smoke-{width}.png")
+        view = canvas.bounding_box()
+        assert view and view["x"] >= -1 and view["y"] >= -1, view
+        assert view["x"] + view["width"] <= width + 1, view
+        assert view["y"] + view["height"] <= height + 1, view
         page.locator("#rdp").focus()
         page.keyboard.press("Escape")
         assert page.locator("#tools").is_hidden()

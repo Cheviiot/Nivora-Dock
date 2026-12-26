@@ -1,0 +1,6 @@
+[Plugin]
+Module=nivora_input
+Loader=python
+Name=Клавиатура и мышь
+Version=1.0
+Authors=Nivora Dock

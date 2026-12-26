@@ -1,0 +1,6 @@
+[Plugin]
+Module=nivora_session
+Loader=python
+Name=Рабочий стол
+Version=1.0
+Authors=Nivora Dock
