@@ -26,3 +26,12 @@ jobs:
           "${compose[@]}" config -q
           "${compose[@]}" up -d web daemon market
           python3 -B .build/mcsmanager/smoke.py
+  foundry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Check Foundry client, server and recipe overrides
+        run: |
+          node --check .build/mcsmanager/factory/start.cjs
+          python3 -B .build/mcsmanager/factory/verify.py external/industrial/jars "$RUNNER_TEMP/foundry"

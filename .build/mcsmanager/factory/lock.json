@@ -1,0 +1,288 @@
+[
+  {
+    "name": "mezzconfig",
+    "id": "SRjy4ICI",
+    "project": "7tEfOcA7",
+    "file": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+    "size": 347841,
+    "hashes": {
+      "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396",
+      "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd"
+    }
+  },
+  {
+    "name": "guideme",
+    "id": "QeYKsstN",
+    "project": "Ck4E7v7R",
+    "file": "guideme-21.1.22.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/QeYKsstN/guideme-21.1.22.jar",
+    "size": 9332340,
+    "hashes": {
+      "sha1": "eb2f531c91566a0f119b4b3a3acd927b48b6b27e",
+      "sha512": "2a7b29143c1bef18375f221c337c6e744d04b79bc3cc10cadac46b7d6bb217ad78c51a3c33cd802b221cc7b38ff04a3f7064bd63d292e53bf9f3e09047eeda24"
+    }
+  },
+  {
+    "name": "ae2",
+    "id": "7Ac6mXbf",
+    "project": "XxWD5pD3",
+    "file": "appliedenergistics2-19.2.20.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/7Ac6mXbf/appliedenergistics2-19.2.20.jar",
+    "size": 8242323,
+    "hashes": {
+      "sha512": "5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9",
+      "sha1": "6ea9ea3e1c036a1f036173f3f38d4f7badaf1d28"
+    }
+  },
+  {
+    "name": "automodpack",
+    "id": "QpFRQTSU",
+    "project": "k68glP2e",
+    "file": "automodpack-mc1.21.1-neoforge-4.0.7.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/k68glP2e/versions/QpFRQTSU/automodpack-mc1.21.1-neoforge-4.0.7.jar",
+    "size": 15475056,
+    "hashes": {
+      "sha512": "30a37438215c7cbee43f5761fc53d92f07a2a19094800df612647d77257850de65d7d66f19205e13ece7c85f41719bed2714d67504c2da6e5d483abfbf0361fd",
+      "sha1": "b3af55f9d888836d006084febdb57380b256f707"
+    }
+  },
+  {
+    "name": "chunky",
+    "id": "LuFhm4eU",
+    "project": "fALzjamp",
+    "file": "Chunky-NeoForge-1.4.23.jar",
+    "side": "server",
+    "url": "https://cdn.modrinth.com/data/fALzjamp/versions/LuFhm4eU/Chunky-NeoForge-1.4.23.jar",
+    "size": 340572,
+    "hashes": {
+      "sha512": "2db769dd723f243a21e1881e7c9f825e9c193da6f2bed454b70cb6fa9e51c57f63fdcf017c0657bbd26f7bba30815413e27c74d3c7be0783390a96ee9baa4bf7",
+      "sha1": "ab0c74743a653020fe2dfc4986b43e893947f3e9"
+    }
+  },
+  {
+    "name": "create-diesel-generators",
+    "id": "yzsE99E2",
+    "project": "ZM3tt6p1",
+    "file": "createdieselgenerators-1.21.1-1.3.16.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/ZM3tt6p1/versions/yzsE99E2/createdieselgenerators-1.21.1-1.3.16.jar",
+    "size": 3155795,
+    "hashes": {
+      "sha512": "af43bdbceb4b3443833ee8e97ff7b516516c3bd785efb7e4fd6befb436f65964e53ead3bec77a45ef86ebb2d8057f9cd6c85fda2eff87707c2c7becd0e3c85fb",
+      "sha1": "93e12d7febbe8b032b8609a5994db90a928cf556"
+    }
+  },
+  {
+    "name": "create",
+    "id": "UjX6dr61",
+    "project": "LNytGWDc",
+    "file": "create-1.21.1-6.0.10.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+    "size": 19123767,
+    "hashes": {
+      "sha512": "11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b",
+      "sha1": "0e97e49837bed766e6f28a4c95b04885d6acc353"
+    }
+  },
+  {
+    "name": "createaddition",
+    "id": "hsjVajlP",
+    "project": "kU1G12Nn",
+    "file": "createaddition-1.7.2.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/kU1G12Nn/versions/hsjVajlP/createaddition-1.7.2.jar",
+    "size": 1772844,
+    "hashes": {
+      "sha1": "8e7158d3144b1ee97e58092fe006675b0e09f6d8",
+      "sha512": "f3a3ddb5600189da818fc71ea659d17f0d1097c5ad664433eed400b3ecc67d0f9305b348e5b7c5fd872d7a6e51330c7158b3181e77192c576c205a74dd0298ff"
+    }
+  },
+  {
+    "name": "curios",
+    "id": "8lywiRts",
+    "project": "vvuO3ImH",
+    "file": "curios-neoforge-9.6.1+1.21.1.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar",
+    "size": 411934,
+    "hashes": {
+      "sha1": "0655348ff267e114dff016332ea7ed4527b43284",
+      "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0"
+    }
+  },
+  {
+    "name": "entityculling",
+    "id": "pp9lpd91",
+    "project": "NNAgCjsB",
+    "file": "entityculling-neoforge-1.12.3-mc1.21.1.jar",
+    "side": "client",
+    "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/pp9lpd91/entityculling-neoforge-1.12.3-mc1.21.1.jar",
+    "size": 1526850,
+    "hashes": {
+      "sha1": "70b0e98f8f44c7b2d00d9249a2c88b07ae2cf604",
+      "sha512": "4cf3d3ff4ff604d40ad8695dbcda02c1bf1663a0674747f34182c2d7a06f3bcafd47719a9a434b0166f9035163037d7bac27ba5ab99003c84e5cb911d08e5e2f"
+    }
+  },
+  {
+    "name": "farmers-delight",
+    "id": "XTVZDOol",
+    "project": "R2OftAxM",
+    "file": "FarmersDelight-1.21.1-1.3.4.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar",
+    "size": 3160490,
+    "hashes": {
+      "sha512": "1f6f8796469f747cff36f477b4f589a3d69613882399f9ee7f86db36c7bca9aa4828731f43db15dc6c7f5a4c1bbe3d4092a232e8cef010b09cec0581848fda90",
+      "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657"
+    }
+  },
+  {
+    "name": "ferrite-core",
+    "id": "x7kQWVju",
+    "project": "uXXizFIs",
+    "file": "ferritecore-7.0.3-neoforge.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+    "size": 121559,
+    "hashes": {
+      "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+      "sha1": "9563692efb708b6b568df27a01ec52f6311928ef"
+    }
+  },
+  {
+    "name": "jade",
+    "id": "eYz2YBGT",
+    "project": "nvQzSEkH",
+    "file": "Jade-1.21.1-NeoForge-15.10.6.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/eYz2YBGT/Jade-1.21.1-NeoForge-15.10.6.jar",
+    "size": 726853,
+    "hashes": {
+      "sha1": "88ee316e68900080b017f60c12162e2731924cf8",
+      "sha512": "dad9755dce8d85d914fc4df2baa0211f13e5839a71c1925fdd01f69081a95e30a2934e6273f8b01f0169adebe7a9dae57a8d904de0c4cb36dc17369bb474f0f2"
+    }
+  },
+  {
+    "name": "jei",
+    "id": "Eynzc0hl",
+    "project": "u6dRKJwZ",
+    "file": "jei-1.21.1-neoforge-19.76.1.484.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar",
+    "size": 7104181,
+    "hashes": {
+      "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de",
+      "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8"
+    }
+  },
+  {
+    "name": "lithium",
+    "id": "DDUrRVCA",
+    "project": "gvQqBUqZ",
+    "file": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
+    "size": 774220,
+    "hashes": {
+      "sha512": "2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd",
+      "sha1": "97212e45c963730bbfc7c44780df99317814c21b"
+    }
+  },
+  {
+    "name": "modernfix",
+    "id": "ujMe59ec",
+    "project": "nmDcB62a",
+    "file": "modernfix-neoforge-5.29.1+mc1.21.1.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/ujMe59ec/modernfix-neoforge-5.29.1%2Bmc1.21.1.jar",
+    "size": 633064,
+    "hashes": {
+      "sha1": "43820cc4c44b75bd3b932adb8452ae4d553a29c0",
+      "sha512": "be7b1f20b73d01578f7472852d1150bb13b0af24c278c72ce7de0af64629def26101fc9c6e1cc77673a7f5025001952e793cdafaeb812bcb53f827664095386e"
+    }
+  },
+  {
+    "name": "sodium",
+    "id": "npJ9iftz",
+    "project": "AANobbMI",
+    "file": "sodium-neoforge-0.8.15+mc1.21.1.jar",
+    "side": "client",
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar",
+    "size": 1298426,
+    "hashes": {
+      "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4",
+      "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e"
+    }
+  },
+  {
+    "name": "sophisticated-backpacks",
+    "id": "vhkbiwCN",
+    "project": "TyCTlI4b",
+    "file": "sophisticatedbackpacks-1.21.1-3.26.27.2292.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/TyCTlI4b/versions/vhkbiwCN/sophisticatedbackpacks-1.21.1-3.26.27.2292.jar",
+    "size": 1377347,
+    "hashes": {
+      "sha1": "c255c4f2e6d1eb493a2d47e9d04430b94f9650fb",
+      "sha512": "cfeccf7af77b0fa6143d7f6371e22f4eb0901d5b05e774bc59e31ffc2ab2463e392d685ee7d3b857bd546916f51b7a065152b4bb1c7420d8ec1a9935e7cc0afc"
+    }
+  },
+  {
+    "name": "sophisticated-core",
+    "id": "xmJLvIo8",
+    "project": "nmoqTijg",
+    "file": "sophisticatedcore-1.21.1-1.5.53.2551.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/nmoqTijg/versions/xmJLvIo8/sophisticatedcore-1.21.1-1.5.53.2551.jar",
+    "size": 1888798,
+    "hashes": {
+      "sha512": "5c7d4e16c30b7e84c982127beb633d155bfa17c28ff3e7c594a4b5dcc8583c27120bb3a511a2ddc9c93296b365244f55831efeac92342c8da811d1148948cdff",
+      "sha1": "d5b352678d53d3fdc4c171fa9eb35d5c22dd706a"
+    }
+  },
+  {
+    "name": "sophisticated-storage",
+    "id": "1HtGKCEU",
+    "project": "hMlaZH8f",
+    "file": "sophisticatedstorage-1.21.1-1.6.32.2295.jar",
+    "side": "both",
+    "url": "https://cdn.modrinth.com/data/hMlaZH8f/versions/1HtGKCEU/sophisticatedstorage-1.21.1-1.6.32.2295.jar",
+    "size": 2136635,
+    "hashes": {
+      "sha1": "0e718904a183ae41aa2562137958d8752b1dcb06",
+      "sha512": "6844f6cc850a17c4714f33454e5841d4190d51d949963b8b6330bfa536dda79f504bf4ab0c2bf7451ba5b1816b0b6d79aa97c9a8839eca2980f7fcca2cd0a658"
+    }
+  },
+  {
+    "name": "spark",
+    "id": "v5qtqRQi",
+    "project": "l6YH9Als",
+    "file": "spark-1.10.124-neoforge.jar",
+    "side": "server",
+    "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/v5qtqRQi/spark-1.10.124-neoforge.jar",
+    "size": 3642581,
+    "hashes": {
+      "sha512": "f86ce34f2759c69df82578c397ff55b666c84626229a98f598458b960c21b38c95d6bfef4772af7f963c4f4868e5e2d9aef6b99c1d51bab55bf45e0e6e6b5ed4",
+      "sha1": "9430cc2ab64ff89d698be593769fb9f9ee4efae6"
+    }
+  },
+  {
+    "name": "simple-login",
+    "id": "D8cvf1De",
+    "project": "Gh3tnMca",
+    "file": "SimpleLogin-NeoForge-1.17.0.jar",
+    "side": "server",
+    "url": "https://cdn.modrinth.com/data/Gh3tnMca/versions/D8cvf1De/SimpleLogin-NeoForge-1.17.0.jar",
+    "size": 15734039,
+    "hashes": {
+      "sha1": "e52c2a48f455d2a630af71d61015c089d5140cf6",
+      "sha512": "47f5a5a2fa0676353a032bab2de6c73e88d8941681bfa328246106b8794eff69dca88bebfadcfad8b4263743a92b0ac7192d586e6fefb73e85be112eec7ca598"
+    }
+  }
+]
