@@ -34,10 +34,11 @@ async function run() {
       page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
       page.click("button"),
     ])
-    await page.waitForFunction(() => document.body?.innerText.trim().length > 8)
-    await page.waitForTimeout(2000)
+    // The session page can include a provider API key field (type=password).
+    // Check the workspace and our own login controls instead of all secrets.
+    await page.getByText("New session", {exact: true}).first().waitFor()
     console.log("OpenCode landing page:", (await page.locator("body").innerText()).slice(0,120))
-    assert.equal(await page.locator('input[type=password]:visible').count(), 0, "Unexpected password prompt")
+    assert.equal(await page.locator('#login:visible, #enter:visible, #owner:visible').count(), 0, "Unexpected password prompt")
     assert.equal((await page.request.get(base + "/api/info")).status(), 200, "Setup session is not authenticated")
     assert.equal(await page.locator('#confirm').count(), 0)
     assert.deepEqual(failures, [])
