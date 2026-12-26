@@ -37,7 +37,8 @@ async function run() {
     await page.waitForFunction(() => document.body?.innerText.trim().length > 8)
     await page.waitForTimeout(2000)
     console.log("OpenCode landing page:", (await page.locator("body").innerText()).slice(0,120))
-    assert.equal(await page.locator('input[type=password]').count(), 0)
+    assert.equal(await page.locator('input[type=password]:visible').count(), 0, "Unexpected password prompt")
+    assert.equal((await page.request.get(base + "/api/info")).status(), 200, "Setup session is not authenticated")
     assert.equal(await page.locator('#confirm').count(), 0)
     assert.deepEqual(failures, [])
     await page.goto(base + "/_settings")
@@ -54,4 +55,4 @@ async function run() {
     await browser.close()
   }
 }
-run().catch(error => { console.error(error.message); process.exitCode = 1 })
+run().catch(error => { console.error(error.stack); process.exitCode = 1 })
