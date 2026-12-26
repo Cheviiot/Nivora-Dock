@@ -231,7 +231,7 @@ function updateChrome() {
     countEl.classList.add('bump');
   }
   $('#side-user').textContent = `${me.machine} · Очаг ${me.version}`;
-  $('#logout').hidden = false;
+  $('#logout').hidden = state.autoAuth;
   document.title = `${STATUS_TITLE[state.view] || 'Очаг'} — Очаг`;
 }
 
@@ -2142,12 +2142,13 @@ function scheduleFeedRefresh() {
 }
 
 async function listenEvents(seq) {
-  while (state.view === 'feed' && state.token && state.feedStreamSeq === seq) {
+  while (state.view === 'feed' && (state.token || state.autoAuth) && state.feedStreamSeq === seq) {
     const controller = new AbortController();
     state.eventAbort = controller;
     try {
+      const headers = state.token ? { Authorization: `Bearer ${state.token}` } : {};
       const response = await fetch('/api/events', {
-        headers: { Authorization: `Bearer ${state.token}` },
+        headers,
         signal: controller.signal,
       });
       if (!response.ok || !response.body) throw new Error(`поток событий: ${response.status}`);
@@ -2208,7 +2209,21 @@ function configSnippets(origin, token) {
 async function viewConnect() {
   const me = state.me;
   const origin = location.origin;
-  const snippets = configSnippets(origin, state.token);
+  const webSession = Boolean(state.autoAuth) || me?.machine === 'umbrel-web';
+  const snippets = configSnippets(origin, webSession ? '<токен машины>' : state.token);
+  const sessionBlock = webSession
+    ? `<div class="block hot">
+          <h4>Вход через Umbrel</h4>
+          <p class="muted small">Веб-центр уже авторизован обычным входом Umbrel. Отдельный токен для браузера не нужен. Для агентов создайте токен машины ниже или на странице «Машины и доступ».</p>
+        </div>`
+    : `<div class="block hot">
+          <h4>Токен текущей сессии</h4>
+          <code style="word-break:break-all">${esc(state.token)}</code>
+        </div>
+        <div class="editor-actions">
+          <button class="btn" type="button" data-copy-text="${esc(state.token)}">Скопировать токен</button>
+          <button class="btn ghost" type="button" id="connect-logout">Забыть на этом устройстве</button>
+        </div>`;
   return `
     <section class="section-head">
       <div>
@@ -2226,14 +2241,7 @@ async function viewConnect() {
           <dt>Поиск</dt><dd>${me?.semantic ? `смысловой · ${esc(me.model || '')}` : 'полнотекстовый (модель не загружена)'}</dd>
           <dt>MCP</dt><dd class="mono">${esc(origin)}/mcp</dd>
         </dl>
-        <div class="block hot">
-          <h4>Токен текущей сессии</h4>
-          <code style="word-break:break-all">${esc(state.token)}</code>
-        </div>
-        <div class="editor-actions">
-          <button class="btn" type="button" data-copy-text="${esc(state.token)}">Скопировать токен</button>
-          <button class="btn ghost" type="button" id="connect-logout">Забыть на этом устройстве</button>
-        </div>
+        ${sessionBlock}
       </div>
 
       <div class="card stack">
