@@ -25,7 +25,14 @@ with sync_playwright() as playwright:
                             "-u", "desktop", "desktop", "python3", "-"], stdin=script, check=True)
     for width, height in [(1440, 1000), (360, 800), (800, 360), (1280, 720)]:
         page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_timeout(1000)
+        page.wait_for_function("""() => {
+            const canvas = document.querySelector('iron-remote-desktop')?.shadowRoot?.querySelector('canvas');
+            if (!canvas) return false;
+            const rect = canvas.getBoundingClientRect();
+            return Math.abs(canvas.width / canvas.height - innerWidth / innerHeight) < 0.03
+                && rect.width >= innerWidth * 0.97 && rect.height >= innerHeight * 0.97;
+        }""", timeout=20000)
+        page.wait_for_timeout(500)
         page.locator("#toggle").click()
         for button in page.locator("#tools button").all():
             box = button.bounding_box()

@@ -3,7 +3,7 @@ import {Backend, init, credentialsCallback, displayControl} from '/vendor/iron-r
 const $ = id => document.getElementById(id);
 const desktop=$('desktop'), status=$('status'), message=$('message'), handle=$('handle'), tools=$('tools'), toggle=$('toggle');
 let control, generation=0, connected=false, manual=false, retryTimer, resizeTimer;
-let moduleReady, request, watchdog;
+let moduleReady, request, watchdog, framebuffer;
 function size(){
   // Preserve the viewport ratio at the RDP limits, including portrait screens.
   const w=Math.max(1,desktop.clientWidth), h=Math.max(1,desktop.clientHeight);
@@ -42,6 +42,7 @@ const setStatus = (text, loading=true) => {
 };
 function closeTools(){tools.hidden=true;toggle.setAttribute('aria-expanded','false')}
 function stop(){
+  framebuffer?.disconnect();
   generation++; connected=false; clearTimeout(watchdog); request?.abort(); clearTimeout(retryTimer); clearTimeout(resizeTimer);
   try{control?.shutdown()}catch{} control=undefined; desktop.replaceChildren(); closeTools();
 }
@@ -85,6 +86,13 @@ async function connect(attempt=0){
       .withDesktopSize(size()).withExtension(displayControl(true)).withExtension(credentialsCallback(()=>({username:session.username,password:session.password}))).build();
     const info=await control.connect(config);
     if(id!==generation)return;
+    // The server acknowledges display changes asynchronously. Refit only
+    // against the new framebuffer, even when it arrives after the resize event.
+    const canvas=el.shadowRoot.querySelector('canvas');
+    framebuffer=new MutationObserver(()=>{
+      if(id===generation&&connected)current.setScale('fit');
+    });
+    framebuffer.observe(canvas,{attributes:true,attributeFilter:['width','height']});
     clearTimeout(watchdog);
     control.setVisibility(true);connected=true;status.hidden=true;handle.hidden=false;
     el.focus();
