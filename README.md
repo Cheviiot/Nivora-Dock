@@ -43,10 +43,10 @@ https://github.com/Cheviiot/Nivora-Dock
     </td>
     <td width="50%" valign="top">
       <!-- package-card:nivora-mcphub -->
-      <h3><a href="nivora-mcphub/README.md"><img src="https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/docs/favicon.svg" width="64" height="64" alt=""><br>MCPHub</a></h3>
+      <h3><a href="nivora-mcphub/README.md"><img src="https://raw.githubusercontent.com/samanhappy/mcphub/v1.4.2/docs/favicon.svg" width="64" height="64" alt=""><br>MCPHub</a></h3>
       <p>Менеджер MCP-серверов с каталогом и единым подключением для ИИ-агентов.</p>
       <!-- package-meta:nivora-mcphub -->
-      <p><sub>Версия <code>1.3.15</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
+      <p><sub>Версия <code>1.4.2</code> · <code>amd64</code> <code>arm64</code> · тестовая сборка</sub></p>
       <!-- /package-meta:nivora-mcphub -->
       <p><a href="nivora-mcphub/README.md#установка"><strong>Установить&nbsp;→</strong></a> · <a href="nivora-mcphub/README.md">О пакете</a> · <a href="https://www.mcphub.app/">Сайт</a></p>
     </td>

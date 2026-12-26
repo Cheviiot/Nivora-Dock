@@ -2,13 +2,13 @@
 
 # MCPHub
 
-<p><img src="https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/docs/favicon.svg" width="64" height="64" alt="MCPHub"></p>
+<p><img src="https://raw.githubusercontent.com/samanhappy/mcphub/v1.4.2/docs/favicon.svg" width="64" height="64" alt="MCPHub"></p>
 
-Централизованный менеджер MCP-серверов с веб-интерфейсом и каталогом. Оригинальная версия 1.3.15, без форка и собственного Docker-образа.
+Централизованный менеджер MCP-серверов с веб-интерфейсом и каталогом. Оригинальная версия 1.4.2, без форка и собственного Docker-образа.
 
-[Сайт](https://www.mcphub.app/) · [Каталог MCP](https://www.mcphub.app/registry) · [Исходный код](https://github.com/samanhappy/mcphub) · [Релиз 1.3.15](https://github.com/samanhappy/mcphub/releases/tag/v1.3.15)
+[Сайт](https://www.mcphub.app/) · [Каталог MCP](https://www.mcphub.app/registry) · [Исходный код](https://github.com/samanhappy/mcphub) · [Релиз 1.4.2](https://github.com/samanhappy/mcphub/releases/tag/v1.4.2)
 
-![Оригинальный интерфейс MCPHub](https://raw.githubusercontent.com/samanhappy/mcphub/v1.3.15/assets/dashboard.png)
+![Оригинальный интерфейс MCPHub](https://raw.githubusercontent.com/samanhappy/mcphub/v1.4.2/assets/dashboard.png)
 
 ## Установка
 
@@ -51,7 +51,7 @@
 }
 ```
 
-Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Альтернатива для серверной сборки — `Bearer {file:~/.config/opencode/mcphub-token}` и отдельный файл с ключом (права 0600). Для MCPHub 1.3.15 и OpenCode 2.5.1 в примере указан совместимый MCP-транспорт `legacy` и прямой вызов инструментов вместо Code Mode. Проверяйте соединение реальным запросом к разрешённому инструменту: в отдельном тестовом процессе OpenCode 2.5.1 команда `mcp list --standalone` не отобразила сервер, хотя агент успешно выполнил MCP-инструмент. [Документация OpenCode V2](https://opencode.ai/docs/mcp-servers). Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
+Переменную `MCPHUB_TOKEN` задайте в окружении OpenCode. Альтернатива для серверной сборки — `Bearer {file:~/.config/opencode/mcphub-token}` и отдельный файл с ключом (права 0600). Для ранее проверенной пары MCPHub 1.3.15 и OpenCode 2.5.1 в примере указан совместимый MCP-транспорт `legacy` и прямой вызов инструментов вместо Code Mode. Проверяйте соединение реальным запросом к разрешённому инструменту: в отдельном тестовом процессе OpenCode 2.5.1 команда `mcp list --standalone` не отобразила сервер, хотя агент успешно выполнил MCP-инструмент. [Документация OpenCode V2](https://opencode.ai/docs/mcp-servers). Если OpenCode работает в отдельном контейнере, вместо `umbrel.local` используйте доступный ему LAN-адрес Umbrel или адрес Tailscale.
 
 ### Claude Code
 
