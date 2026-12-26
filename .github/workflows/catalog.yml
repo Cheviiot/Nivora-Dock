@@ -1,0 +1,15 @@
+name: Catalog
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install PyYAML==6.0.3
+          .venv/bin/python .github/test_catalog.py
+          .venv/bin/python .github/catalog.py --compose
