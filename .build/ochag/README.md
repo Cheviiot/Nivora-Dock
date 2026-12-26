@@ -3,7 +3,7 @@
 Рецепт пакета `nivora-ochag` для umbrelOS. Исходники сервера — снимок
 Rust-workspace Очага (`crates/ochag-*`, `Cargo.toml`, `Cargo.lock`,
 `docs/ochag/memory-standard.md`) в `.build/ochag/src/` из ветки `rust-rewrite`
-репозитория Sota (коммит `e8e1654`).
+репозитория Sota (коммит `0403b67`).
 
 ## Локальная проверка
 

@@ -204,7 +204,7 @@ svg { display: block; }
 .chip.subtle { color: var(--muted); }
 .chip.ember { border-color: rgba(255, 138, 61, 0.3); color: var(--core); background: var(--ember-soft); }
 
-.view { padding: 28px clamp(18px, 3vw, 42px) 64px; width: 100%; max-width: 1480px; outline: none; animation: view-in 0.28s ease; }
+.view { padding: 28px clamp(18px, 2.4vw, 56px) 64px; width: 100%; max-width: none; outline: none; animation: view-in 0.28s ease; }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .mobile-only { display: none; }
@@ -234,7 +234,7 @@ svg { display: block; }
 .hero h2 { font-size: clamp(24px, 3vw, 36px); line-height: 1.15; max-width: 720px; }
 .hero p { color: var(--text-soft); margin-top: 10px; max-width: 680px; }
 .hero-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
 .stat {
   padding: 15px 16px; border-radius: 16px; border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
@@ -711,6 +711,10 @@ input:not(:focus):hover, textarea:not(:focus):hover, select:not(:focus):hover { 
 .toast.bad::after { background: linear-gradient(90deg, #b34747, var(--danger)); }
 @keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
+@media (min-width: 1700px) {
+  .mem-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  .cards.grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1180px) {
   .top-chips { display: none; }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

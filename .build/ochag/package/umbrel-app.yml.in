@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-ochag
 name: Очаг
 icon: https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ochag/icon.svg
-version: "0.1.0-3"
+version: "0.1.0-4"
 category: ai
 tagline: Общая память и MCP для ИИ-агентов
 description: >-
@@ -30,4 +30,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Cheviiot
 releaseNotes: >-
-  Очаг 0.1.0-3: чистая база ochag.db без совместимости со старыми версиями, строгий стандарт памяти, гибридный поиск с локальной моделью e5, MCP Streamable HTTP, доска, правила, проекты с эпохами, веб-центр и суточные копии SQLite. Добавлено сохранение настроек Forgejo администраторским токеном через PUT /api/forgejo и вход в веб-центр через обычную авторизацию Umbrel без ручного токена.
+  Очаг 0.1.0-4: чистая база ochag.db без совместимости со старыми версиями, строгий стандарт памяти, гибридный поиск с локальной моделью e5, MCP Streamable HTTP, доска, правила, проекты с эпохами, веб-центр и суточные копии SQLite. Вход в веб-центр через обычную авторизацию Umbrel без ручного токена, сохранение настроек Forgejo администраторским токеном через PUT /api/forgejo и адаптивная вёрстка для широких экранов и мобильных.
