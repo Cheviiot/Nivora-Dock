@@ -15,10 +15,8 @@ fi
 test -s "$tls/tls.key" && test -s "$tls/tls.crt"
 grdctl --headless rdp set-tls-key "$tls/tls.key"
 grdctl --headless rdp set-tls-cert "$tls/tls.crt"
-if [[ ! -e "$tls/.configured" ]]; then
-    grdctl --headless rdp set-credentials desktop "$RDP_PASSWORD"
-    touch "$tls/.configured"
-fi
+# Keep GNOME and the web gateway on the same Umbrel credential after restores.
+grdctl --headless rdp set-credentials desktop "$RDP_PASSWORD"
 unset RDP_PASSWORD
 if [[ ! -e "$tls/.desktop-defaults" ]]; then
     gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('xkb', 'ru')]"

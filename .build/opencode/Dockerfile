@@ -17,7 +17,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && echo 'opencode ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/opencode \
     && chmod 0440 /etc/sudoers.d/opencode && visudo -c
 COPY --from=ghcr.io/astral-sh/uv:0.8.22 /uv /uvx /usr/local/bin/
-RUN npm install -g @opencode/cli@2.5.1 @playwright/mcp@0.0.68 typescript@5 pnpm@10 bun@1 \
+RUN npm install -g @opencode/cli@2.6.7 @playwright/mcp@0.0.68 typescript@5 pnpm@10 bun@1 \
     && opencode --version && npm cache clean --force
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
 RUN curl -fsSL https://sh.rustup.rs -o /tmp/install-rust && \

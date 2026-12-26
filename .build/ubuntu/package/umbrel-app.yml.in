@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nivora-ubuntu
 name: Ubuntu
 icon: https://raw.githubusercontent.com/Cheviiot/Nivora-Dock/main/nivora-ubuntu/icon.svg
-version: "26.10-2"
+version: "26.10-3"
 category: utilities
 tagline: Полноценный рабочий стол Linux на сервере
 description: >-
@@ -36,7 +36,4 @@ defaultPassword: ""
 deterministicPassword: true
 submitter: Cheviiot
 releaseNotes: >-
-  Ubuntu 26.10-2: автоматическое подключение к GNOME без настройки шлюза, новая компактная панель управления, исправление запроса разрешений Firefox, новая иконка и карточка приложения. Домашний каталог сохраняется при обновлении.
-
-  
-  Ubuntu 26.10-1: первая сборка Ubuntu 26.10, GNOME 51, GNOME Remote Desktop и IronRDP.
+  При запуске GNOME получает текущий пароль Umbrel, в том числе после восстановления домашнего каталога. Это заменяет пароль, заданный вручную внутри GNOME.
